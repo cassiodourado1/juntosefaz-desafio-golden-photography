@@ -28,7 +28,7 @@ describe('Guia de estilos', () => {
     await field.setValue('teste@example.com')
     expect(wrapper.find('#email-error').exists()).toBe(false)
     await wrapper.get('.button--ghost').trigger('click')
-    expect(wrapper.text()).toContain('Sacola de demonstração · vazia')
+    expect(wrapper.text()).toContain('Carrinho de demonstração · vazio')
     expect(wrapper.get<HTMLInputElement>('#email').element.value).toBe('')
     wrapper.unmount()
   })

@@ -128,7 +128,7 @@ async function copyColor(name: string) {
           <h2 class="heading heading--large">Ações</h2>
           <div class="guide__row">
             <button type="button" class="button button--primary" @click="selected = !selected">
-              {{ selected ? 'Remover da sacola' : 'Adicionar à sacola' }}
+              {{ selected ? 'Remover do carrinho' : 'Adicionar ao carrinho' }}
             </button>
             <button type="button" class="button button--outline" @click="selected = false">
               Limpar seleção
@@ -140,7 +140,7 @@ async function copyColor(name: string) {
             <RouterLink class="link" to="/">Voltar ao início</RouterLink>
           </div>
           <p class="guide__hint" role="status">
-            Sacola de demonstração · {{ selected ? '1 fotografia' : 'vazia' }}
+            Carrinho de demonstração · {{ selected ? '1 fotografia' : 'vazio' }}
           </p>
         </section>
         <section id="section-4" class="guide__section">
