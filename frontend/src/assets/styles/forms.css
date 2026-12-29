@@ -1,0 +1,23 @@
+@layer components {
+  .field {
+    @apply grid gap-2;
+  }
+  .field__label {
+    @apply font-medium;
+  }
+  .field__input {
+    @apply min-h-12 w-full min-w-0 rounded-none border border-control-border bg-white px-4 py-3 text-base placeholder:text-muted focus:border-gold disabled:bg-divider disabled:text-body;
+  }
+  .field__input[aria-invalid='true'] {
+    @apply border-red-700;
+  }
+  .field__error {
+    @apply text-sm text-red-800;
+  }
+  .checkbox {
+    @apply inline-flex min-h-11 items-center gap-3;
+  }
+  .checkbox__input {
+    @apply size-5 accent-gold;
+  }
+}
