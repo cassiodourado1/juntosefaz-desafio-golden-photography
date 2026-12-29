@@ -1,0 +1,28 @@
+@layer components {
+  .display {
+    @apply font-display text-5xl leading-none tracking-tight md:text-7xl lg:text-8xl;
+  }
+
+  .heading {
+    @apply font-heading font-normal leading-tight tracking-tight;
+  }
+
+  .heading--large {
+    @apply text-3xl md:text-4xl;
+  }
+  .heading--small {
+    @apply text-2xl;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-gold;
+  }
+
+  .copy {
+    @apply text-base leading-relaxed text-body;
+  }
+
+  .link {
+    @apply text-gold underline underline-offset-4 hover:text-gold-hover;
+  }
+}

@@ -1,0 +1,18 @@
+@theme static {
+  --color-paper: #faf9f5;
+  --color-ink: #22231e;
+  --color-body: #595a52;
+  --color-muted: #69695d;
+  --color-gold: #896326;
+  --color-gold-hover: #775820;
+  --color-gold-logo: #a57d38;
+  --color-gold-accent: #b69152;
+  --color-divider: #ded9ce;
+  --color-control-border: #c9c6bc;
+  --color-badge: #24251f;
+  --color-backdrop: #131710b5;
+
+  --font-body: Arial, sans-serif;
+  --font-heading: Georgia, serif;
+  --font-display: 'Times New Roman', serif;
+}

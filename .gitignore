@@ -1,6 +1,10 @@
 # Dependencies
 node_modules/
-.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
 # Build
 dist/
@@ -31,3 +35,15 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Frontend
+dist-ssr/
+*.local
+.eslintcache
+__screenshots__/
+*.timestamp-*-*.mjs
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

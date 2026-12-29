@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+@import './theme.css';
+@import './typography.css';
+@import './buttons.css';
+@import './forms.css';
+
+@layer base {
+  body {
+    @apply bg-paper font-body text-sm text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-gold;
+  }
+}
+
+@layer components {
+  .badge {
+    @apply inline-flex items-center rounded-full bg-badge px-3 py-1 text-xs font-medium text-white;
+  }
+
+  .alert {
+    @apply border-l-4 border-gold bg-white px-4 py-3 leading-relaxed;
+  }
+
+  .badge--pending {
+    @apply bg-amber-100 text-amber-950;
+  }
+  .badge--success {
+    @apply bg-emerald-100 text-emerald-950;
+  }
+  .badge--error {
+    @apply bg-red-100 text-red-950;
+  }
+  .alert--success {
+    @apply border-emerald-700;
+  }
+  .alert--error {
+    @apply border-red-700;
+  }
+}
