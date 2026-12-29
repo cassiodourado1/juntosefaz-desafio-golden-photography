@@ -6,6 +6,9 @@
   "author": "Cassio Dourado",
   "license": "UNLICENSED",
   "type": "module",
-  "scripts": {},
-  "packageManager": "pnpm@12.31.0"
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ]
 }
