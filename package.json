@@ -1,0 +1,11 @@
+{
+  "name": "juntosefaz-desafio-golden-photography",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma de comercialização de fotografias autorais com integração de pagamentos via Pix.",
+  "author": "Cassio Dourado",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {},
+  "packageManager": "pnpm@12.31.0"
+}
