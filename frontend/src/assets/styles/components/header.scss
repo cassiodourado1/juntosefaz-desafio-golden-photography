@@ -1,0 +1,47 @@
+@reference '../main.css';
+
+.header {
+  @apply flex flex-wrap items-center justify-between gap-4 border-b border-divider py-5 md:min-h-[100px];
+
+  &__brand {
+    @apply flex items-center gap-2 text-center font-heading text-xl leading-none tracking-[.1em] uppercase lg:gap-3 lg:text-[29px];
+
+    small {
+      @apply mt-1 block font-body text-[7px] tracking-[.3em] lg:text-[9px] lg:tracking-[.35em];
+    }
+
+    svg {
+      @apply size-9 text-gold-logo lg:size-12;
+    }
+  }
+
+  &__nav {
+    @apply order-last flex w-full items-center justify-between gap-3 md:order-none md:w-auto md:gap-6 lg:gap-10;
+
+    a,
+    button {
+      @apply cursor-pointer py-2 hover:text-gold;
+    }
+
+    a:first-child {
+      @apply border-b border-gold;
+    }
+  }
+
+  &__cart {
+    @apply flex items-center gap-2 text-xs sm:text-sm;
+
+    svg {
+      @apply size-5;
+    }
+
+    span {
+      @apply grid size-[22px] place-items-center rounded-full bg-badge text-[11px] text-white;
+    }
+  }
+
+  &__brand svg,
+  &__cart svg {
+    @apply fill-none stroke-current stroke-[1.45];
+  }
+}
