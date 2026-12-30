@@ -1,5 +1,6 @@
 generator client {
   provider            = "prisma-client"
+  previewFeatures     = ["partialIndexes"]
   output              = "../src/generated/prisma"
   moduleFormat        = "cjs"
   importFileExtension = ""
@@ -54,6 +55,7 @@ model Order {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   items         OrderItem[]
+  payments      Payment[]
 }
 
 model OrderItem {
@@ -65,4 +67,30 @@ model OrderItem {
 
   @@id([orderId, productId])
   @@index([productId])
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  FAILED
+  CANCELED
+  EXPIRED
+}
+
+model Payment {
+  id         String        @id @default(uuid()) @db.Uuid
+  orderId    String        @db.Uuid
+  order      Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  gatewayId  String?       @unique
+  amount     Decimal       @db.Decimal(12, 2)
+  status     PaymentStatus @default(PENDING)
+  pixCode    String?
+  expiresAt  DateTime?
+  approvedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([orderId], where: raw("(status = ANY (ARRAY['PENDING'::\"PaymentStatus\", 'APPROVED'::\"PaymentStatus\"]))"), map: "Payment_one_active_per_order")
+  @@index([orderId])
 }
