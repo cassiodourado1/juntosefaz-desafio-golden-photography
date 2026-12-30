@@ -81,3 +81,66 @@ test('registra falha do gateway para liberar outra tentativa', async () => {
     data: { status: 'FAILED' },
   })
 })
+
+function setupStatus(initial: string | null, orderPending = true) {
+  let status = initial
+  let approvedAt: Date | null = null
+  const updateOrder = mock.fn(async (_args: Prisma.OrderUpdateManyArgs) => ({
+    count: orderPending ? 1 : 0,
+  }))
+  const tx = {
+    payment: {
+      updateMany: async ({ where, data }: Prisma.PaymentUpdateManyArgs) => {
+        assert.equal(where?.gatewayId, 'gateway-id')
+        assert.equal(where?.status, 'PENDING')
+        if (status !== where.status) return { count: 0 }
+        status = String(data.status)
+        if (data.approvedAt instanceof Date) approvedAt = data.approvedAt
+        return { count: 1 }
+      },
+      findUnique: async () => status && { id: 'pix', orderId: 'pedido', status, approvedAt },
+    },
+    order: { updateMany: updateOrder },
+  }
+  const prisma = {
+    $transaction: (run: (client: typeof tx) => Promise<unknown>) => run(tx),
+  } as unknown as PrismaService
+  return { service: new PaymentsService(prisma, {} as GatewayClient), updateOrder }
+}
+
+test('aprova o Pix e paga o pedido uma única vez mesmo com confirmação repetida', async () => {
+  const { service, updateOrder } = setupStatus('PENDING')
+  const result = await service.applyGatewayStatus('gateway-id', 'APPROVED')
+  assert.ok(result.approvedAt instanceof Date)
+  assert.deepEqual(await service.applyGatewayStatus('gateway-id', 'APPROVED'), result)
+  assert.equal(updateOrder.mock.callCount(), 1)
+  assert.deepEqual(updateOrder.mock.calls[0].arguments[0], {
+    where: { id: 'pedido', status: 'PENDING' },
+    data: { status: 'PAID' },
+  })
+  await assert.rejects(service.applyGatewayStatus('gateway-id', 'CANCELED'), ConflictException)
+})
+
+test('encerra tentativas sem pagar o pedido e recusa aprovação posterior', async () => {
+  for (const status of ['DECLINED', 'CANCELED', 'FAILED', 'EXPIRED'] as const) {
+    const { service, updateOrder } = setupStatus('PENDING')
+    const result = await service.applyGatewayStatus('gateway-id', status)
+    assert.equal(result.status, status)
+    assert.equal(result.approvedAt, null)
+    await assert.rejects(service.applyGatewayStatus('gateway-id', 'APPROVED'), ConflictException)
+    assert.equal(updateOrder.mock.callCount(), 0)
+  }
+})
+
+test('recusa pagamento desconhecido e aprovação de pedido encerrado', async () => {
+  const unknown = setupStatus(null)
+  await assert.rejects(
+    unknown.service.applyGatewayStatus('gateway-id', 'APPROVED'),
+    NotFoundException,
+  )
+  const closed = setupStatus('PENDING', false)
+  await assert.rejects(
+    closed.service.applyGatewayStatus('gateway-id', 'APPROVED'),
+    ConflictException,
+  )
+})
