@@ -1,10 +1,15 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { Product } from '@/services/catalog'
 
 export const useCartStore = defineStore('cart', () => {
   const items = ref<Product[]>([])
   const isOpen = ref(false)
+
+  const total = computed(() => {
+    const cents = items.value.reduce((sum, item) => sum + Math.round(Number(item.price) * 100), 0)
+    return cents / 100
+  })
 
   function has(id: string) {
     return items.value.some((item) => item.id === id)
@@ -19,5 +24,5 @@ export const useCartStore = defineStore('cart', () => {
     items.value = items.value.filter((item) => item.id !== id)
   }
 
-  return { items, isOpen, has, add, remove }
+  return { items, total, isOpen, has, add, remove }
 })

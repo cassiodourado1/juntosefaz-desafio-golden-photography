@@ -1,17 +1,25 @@
 @reference '../main.css';
 
 .cart {
-  @apply m-auto max-h-[85dvh] w-[92%] max-w-lg space-y-6 overflow-y-auto bg-paper p-5 text-ink backdrop:bg-backdrop sm:p-8;
+  @apply m-auto max-h-[85dvh] w-[92%] max-w-lg space-y-6 overflow-y-auto bg-paper p-4 text-ink backdrop:bg-backdrop sm:p-8;
+
+  &__total {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  &__actions {
+    @apply grid gap-3;
+  }
 
   &__item {
-    @apply grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-divider py-4;
+    @apply grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-divider py-4;
 
     img {
       @apply h-16 w-12 object-cover;
     }
 
     h3 {
-      @apply mb-1 text-lg;
+      @apply mb-1 wrap-anywhere;
     }
 
     button {

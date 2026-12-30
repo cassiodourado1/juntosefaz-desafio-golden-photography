@@ -172,6 +172,35 @@ describe('Home', () => {
     expect(dialog.text()).toContain('Seu carrinho está vazio.')
   })
 
+  it('recalcula o total e leva as fotos selecionadas para o checkout', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const products = [photo, { ...photo, id: '2', title: 'Palma em flor', price: '59.90' }]
+    vi.stubGlobal('fetch', async (url: string) =>
+      Response.json(url.endsWith('/products') ? products : [collection]),
+    )
+    const wrapper = await openHome()
+    const dialog = wrapper.get<HTMLDialogElement>('.cart')
+    dialog.element.showModal = vi.fn<() => void>()
+    dialog.element.close = vi.fn<() => void>()
+    expect(dialog.find('.button--primary').exists()).toBe(false)
+    for (const buy of wrapper.findAll('.gallery__caption button')) {
+      await buy.trigger('click')
+      await dialog.trigger('close')
+    }
+    await wrapper.get('.header__cart').trigger('click')
+    expect(dialog.get('.cart__total').text()).toContain('109,80')
+    await dialog.get('li button').trigger('click')
+    expect(dialog.get('.cart__total').text()).toContain('59,90')
+    await dialog.get('.button--primary').trigger('click')
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('checkout'))
+    await flushPromises()
+    expect(wrapper.get('main').text()).toContain('Palma em flor')
+    expect(wrapper.find('main input[name="customerName"]').exists()).toBe(true)
+    expect(wrapper.find('main input[name="customerEmail"]').exists()).toBe(true)
+    expect(wrapper.get('.checkout__total').text()).toContain('59,90')
+    expect(wrapper.find('.cart .button--primary').exists()).toBe(false)
+  })
+
   it('permite tentar novamente após falha e informa quando o catálogo está vazio', async () => {
     vi.stubGlobal(
       'fetch',
