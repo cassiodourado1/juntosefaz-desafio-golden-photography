@@ -1,7 +1,7 @@
 @reference '../../main.css';
 
 .hero {
-  @apply relative grid items-center gap-y-7 pt-8 pb-28 md:grid-cols-[46%_54%] md:pt-[4vw] md:pb-[6vw] lg:grid-cols-[40%_40%_20%];
+  @apply relative grid grid-cols-1 items-center gap-y-7 pt-8 pb-28 md:grid-cols-[46%_54%] md:pt-[4vw] md:pb-[6vw] lg:grid-cols-[40%_40%_20%];
 
   &__label {
     @apply flex items-center gap-3 text-[10px] before:h-px before:w-10 before:bg-gold-accent lg:text-[11px];
@@ -52,7 +52,7 @@
   }
 
   &__frame {
-    @apply grid overflow-hidden;
+    @apply grid grid-cols-1 overflow-hidden;
 
     img {
       @apply col-start-1 row-start-1;
@@ -72,7 +72,7 @@
   }
 
   &__figure {
-    @apply grid min-w-0;
+    @apply grid min-w-0 grid-cols-1;
 
     figcaption {
       @apply mt-3 flex items-baseline justify-between gap-3;

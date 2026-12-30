@@ -1,7 +1,7 @@
 @reference '../main.css';
 
 .header {
-  @apply flex flex-wrap items-center justify-between gap-4 border-b border-divider py-5 md:min-h-[100px];
+  @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider py-3 md:min-h-[100px] md:gap-4 md:py-5;
 
   &__brand {
     @apply flex items-center gap-2 text-center font-heading text-xl leading-none tracking-[.1em] uppercase lg:gap-3 lg:text-[29px];
@@ -20,7 +20,7 @@
 
     a,
     button {
-      @apply cursor-pointer py-2 hover:text-gold;
+      @apply min-h-11 cursor-pointer content-center py-2 hover:text-gold;
     }
 
     a:first-child {
