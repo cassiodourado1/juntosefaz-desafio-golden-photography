@@ -7,6 +7,7 @@ export const collections = [
 export const products = [
   {
     slug: 'branco-sobre-azul',
+    price: '89.90',
     title: 'Branco sobre azul',
     altText: 'Árvore de flores brancas entre arbustos da Caatinga sob o céu azul.',
     width: 2256,
@@ -16,6 +17,7 @@ export const products = [
   },
   {
     slug: 'caminho-de-flores',
+    price: '59.90',
     title: 'Caminho de flores',
     altText: 'Barriguda com flores brancas à beira de uma estrada de terra.',
     width: 3024,
@@ -25,6 +27,7 @@ export const products = [
   },
   {
     slug: 'lua-sobre-a-copa',
+    price: '79.90',
     title: 'Lua sobre a copa',
     altText: 'Lua acima de uma árvore de copa florida em um campo de capim seco.',
     width: 3024,
@@ -34,6 +37,7 @@ export const products = [
   },
   {
     slug: 'palma-em-flor',
+    price: '39.90',
     title: 'Palma em flor',
     altText: 'Flores amarelas e botões alaranjados entre as raquetes verdes de uma palma.',
     width: 3000,
@@ -43,6 +47,7 @@ export const products = [
   },
   {
     slug: 'lua-entre-galhos',
+    price: '64.90',
     title: 'Lua entre galhos',
     altText: 'Lua clara no céu azul emoldurada por galhos finos com folhas novas.',
     width: 2252,
@@ -52,6 +57,7 @@ export const products = [
   },
   {
     slug: 'ultima-luz-na-estrada',
+    price: '84.90',
     title: 'Última luz na estrada',
     altText: 'Caminhões de faróis acesos sob um céu alaranjado e violeta.',
     width: 2252,
@@ -61,6 +67,7 @@ export const products = [
   },
   {
     slug: 'pouso',
+    price: '44.90',
     title: 'Pouso',
     altText: 'Pássaro de cauda longa na ponta de uma haste contra o céu azul.',
     width: 2252,
@@ -70,6 +77,7 @@ export const products = [
   },
   {
     slug: 'espelho-de-ouro',
+    price: '94.90',
     title: 'Espelho de ouro',
     altText: 'Barco junto à margem e o reflexo dourado do sol na água.',
     width: 2252,
@@ -79,6 +87,7 @@ export const products = [
   },
   {
     slug: 'chama-entre-espinhos',
+    price: '69.90',
     title: 'Chama entre espinhos',
     altText: 'Flores alaranjadas entre galhos espinhosos sob o céu azul.',
     width: 2252,
@@ -88,6 +97,7 @@ export const products = [
   },
   {
     slug: 'pequenos-sois',
+    price: '34.90',
     title: 'Pequenos sóis',
     altText: 'Flores redondas de filamentos claros e botões verdes em um ramo.',
     width: 2252,
@@ -97,6 +107,7 @@ export const products = [
   },
   {
     slug: 'clareira',
+    price: '54.90',
     title: 'Clareira',
     altText: 'Troncos e galhos emolduram uma clareira de chão coberto por folhas secas.',
     width: 2252,
@@ -106,6 +117,7 @@ export const products = [
   },
   {
     slug: 'encontro',
+    price: '74.90',
     title: 'Encontro',
     altText:
       'Duas aves de cabeça vermelha em lados opostos de um recipiente amarelo entre folhas verdes.',
