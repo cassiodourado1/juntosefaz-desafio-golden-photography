@@ -1,0 +1,21 @@
+@reference '../main.css';
+
+.cart {
+  @apply m-auto max-h-[85dvh] w-[92%] max-w-lg space-y-6 overflow-y-auto bg-paper p-5 text-ink backdrop:bg-backdrop sm:p-8;
+
+  &__item {
+    @apply grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-divider py-4;
+
+    img {
+      @apply h-16 w-12 object-cover;
+    }
+
+    h3 {
+      @apply mb-1 text-lg;
+    }
+
+    button {
+      @apply cursor-pointer py-3;
+    }
+  }
+}
