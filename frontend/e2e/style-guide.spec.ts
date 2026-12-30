@@ -20,9 +20,8 @@ test('aplica os estilos do guia e mantém a identidade visual ao voltar à Home'
 
   await page.getByRole('link', { name: 'Voltar ao início' }).click()
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('main')).toHaveCSS('place-items', 'center')
-  await expect(page.getByText('Photography', { exact: true })).toHaveCSS(
-    'color',
-    'rgb(137, 99, 38)',
-  )
+  const brand = page.getByRole('link', { name: 'Golden Photography' })
+  await expect(brand).toBeVisible()
+  await expect(brand.locator('svg')).toHaveCSS('color', 'rgb(165, 125, 56)')
+  await expect(page.getByRole('main')).toHaveCSS('font-family', 'Arial, sans-serif')
 })
