@@ -32,9 +32,9 @@
   }
 
   &__caption {
-    @apply mt-4 text-sm;
+    @apply mt-4 flex-wrap text-sm;
 
-    span {
+    h3 {
       @apply font-heading text-xl md:text-2xl;
     }
   }
@@ -49,11 +49,15 @@
 .preview {
   @apply m-auto max-w-[94vw] bg-paper p-4 text-ink backdrop:bg-backdrop;
 
+  &__buy {
+    @apply mt-4 w-full px-3;
+  }
+
   &__header {
     @apply mb-2;
   }
 
   img {
-    @apply mx-auto max-h-[75dvh] object-contain;
+    @apply mx-auto max-h-[60dvh] object-contain;
   }
 }

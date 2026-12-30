@@ -19,16 +19,12 @@
     @apply max-w-[355px] leading-relaxed text-body md:w-[82%] md:text-[clamp(15px,1.18vw,19px)];
   }
 
-  &__action {
-    @apply mt-5 gap-8 hover:bg-gold-hover md:mt-8;
-
-    span {
-      @apply text-xl;
-    }
+  &__buy {
+    @apply relative col-start-1 row-start-1 mb-4 self-end justify-self-center;
   }
 
   &__controls {
-    @apply absolute bottom-9 flex items-center gap-3 md:static md:mt-[min(5vw,88px)];
+    @apply absolute bottom-9 flex items-center gap-3 md:static md:mt-6;
   }
 
   &__circle {
@@ -64,20 +60,30 @@
   }
 
   &__photo {
-    @apply relative block w-full cursor-zoom-in;
+    @apply relative isolate col-start-1 row-start-1 block w-full cursor-zoom-in;
 
     img {
       @apply aspect-[.81] w-full object-cover;
     }
 
     .hero__circle {
-      @apply absolute right-4 bottom-4 border-none bg-paper;
+      @apply absolute top-4 right-4 border-none bg-paper sm:top-auto sm:bottom-4;
     }
   }
 
   &__figure {
+    @apply grid min-w-0;
+
     figcaption {
-      @apply mt-3 font-heading text-[17px] italic;
+      @apply mt-3 flex items-baseline justify-between gap-3;
+
+      em {
+        @apply font-heading text-[17px];
+      }
+
+      span {
+        @apply shrink-0 font-medium;
+      }
     }
   }
 

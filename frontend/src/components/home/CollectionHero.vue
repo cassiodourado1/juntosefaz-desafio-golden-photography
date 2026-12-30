@@ -1,21 +1,13 @@
 <template>
   <section v-if="current" class="hero" aria-label="Coleção em destaque">
     <div class="hero__copy">
-      <p class="eyebrow hero__label">Coleção 01 &nbsp; / &nbsp; {{ collection.name }}</p>
-      <h1 class="hero__title" v-if="collection.description === 'O sertão em flor'">
-        O sertão <em>em flor</em>
+      <p class="eyebrow hero__label">Coleção &nbsp; / &nbsp; {{ collection.name }}</p>
+      <h1 class="hero__title">
+        {{ title.start }} <em v-if="title.accent">{{ title.accent }}</em>
       </h1>
-      <h1 v-else class="hero__title">{{ collection.name }}</h1>
       <p class="hero__intro">
         Fotografias de Cassio Dourado pelas estradas de terra do interior da Bahia.
       </p>
-      <a
-        href="#galeria"
-        class="button button--primary hero__action"
-        @click="$emit('explore', collection.slug)"
-      >
-        Explorar coleção <span aria-hidden="true">⟶</span>
-      </a>
       <div v-if="photos.length > 1" class="hero__controls">
         <button aria-label="Foto anterior" class="hero__circle" @click="move(-1)">←</button>
         <button aria-label="Próxima foto" class="hero__circle" @click="move(1)">→</button>
@@ -48,7 +40,11 @@
         </span>
         <span class="hero__circle" aria-hidden="true">↗</span>
       </button>
-      <figcaption aria-live="polite">{{ current.title }}</figcaption>
+      <CartButton class="hero__buy" :product="current" hide-price />
+      <figcaption aria-live="polite" aria-atomic="true">
+        <em>{{ current.title }}</em>
+        <span>{{ currency.format(Number(current.price)) }}</span>
+      </figcaption>
     </figure>
     <button v-if="next && photos.length > 1" class="hero__next" @click="move(1)">
       <span class="hero__frame">
@@ -63,10 +59,21 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { currency } from '@/utils/currency'
+import CartButton from '@/components/CartButton.vue'
 import type { Collection, Product } from '@/services/catalog'
 
 const props = defineProps<{ collection: Collection; photos: Product[] }>()
-defineEmits<{ explore: [slug: string]; preview: [photo: Product] }>()
+defineEmits<{ preview: [photo: Product] }>()
+const title = computed(() => {
+  const description = props.collection.description?.trim()
+  if (!description) return { start: props.collection.name, accent: '' }
+
+  const words = description.split(/\s+/)
+  const middle = Math.ceil(words.length / 2)
+  return { start: words.slice(0, middle).join(' '), accent: words.slice(middle).join(' ') }
+})
+
 const index = ref(0)
 const current = computed(() => props.photos[index.value])
 const next = computed(() => props.photos[(index.value + 1) % props.photos.length])

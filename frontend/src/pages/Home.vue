@@ -4,7 +4,6 @@
       v-if="featured"
       :collection="featured"
       :photos="highlights"
-      @explore="selected = $event"
       @preview="enlarge"
     />
     <section id="galeria" class="gallery" aria-labelledby="titulo-galeria">
@@ -51,11 +50,11 @@
                 :width="item.width"
                 :height="item.height"
               />
-              <span class="gallery__caption"
-                ><span>{{ item.title }}</span
-                >{{ currency.format(Number(item.price)) }}</span
-              >
             </button>
+            <div class="gallery__caption">
+              <h3>{{ item.title }}</h3>
+              <CartButton :product="item" />
+            </div>
           </li>
         </ul>
       </template>
@@ -71,12 +70,14 @@
         <button class="button button--ghost">Fechar</button>
       </form>
       <img v-if="photo" :src="photo.previewUrl" :alt="photo.altText" />
+      <CartButton v-if="photo" class="preview__buy" :product="photo" />
     </dialog>
   </DefaultLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import CartButton from '@/components/CartButton.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import CollectionHero from '@/components/home/CollectionHero.vue'
 import { loadCatalog, type Product, type Collection } from '@/services/catalog'
@@ -89,7 +90,6 @@ const failed = ref(false)
 const photo = ref<Product>()
 const preview = ref<HTMLDialogElement>()
 const controller = new AbortController()
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
 const featured = computed(() => products.value.find((item) => item.isFeatured)?.collections[0])
 function filterBy(slug: string) {
