@@ -35,3 +35,13 @@ export async function loadCatalog(signal: AbortSignal) {
   ])
   return { products, collections }
 }
+
+export async function loadProduct(slug: string, signal: AbortSignal): Promise<Product | null> {
+  const response = await fetch(`${api}/products/${encodeURIComponent(slug)}`, { signal })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error('Falha ao carregar a fotografia')
+
+  const product = await response.json()
+  if (product?.slug !== slug) throw new Error('Resposta inválida do catálogo')
+  return product
+}
