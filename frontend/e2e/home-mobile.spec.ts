@@ -5,6 +5,7 @@ test.use({ hasTouch: true, reducedMotion: 'reduce' })
 const collection = { id: '1', name: 'Caatinga', slug: 'caatinga', description: 'O sertão em flor' }
 const photo = {
   id: '1',
+  slug: 'branco-sobre-azul',
   title: 'Branco sobre azul',
   price: '89.90',
   previewUrl: '/images/catalog/branco-sobre-azul.webp',
@@ -40,6 +41,7 @@ for (const [width, height] of [
           {
             ...photo,
             id: '2',
+            slug: 'ultima-luz-na-estrada',
             title: 'Última luz na estrada',
             price: '84.90',
             isFeatured: false,
@@ -62,7 +64,7 @@ for (const [width, height] of [
     await expect(hero).toBeVisible()
     await checkWidth(page)
     const buy = hero.getByRole('button', { name: /Adicionar ao carrinho/ })
-    const image = hero.getByRole('button', { name: /Ampliar/ })
+    const image = hero.getByRole('link', { name: /Ver detalhes/ })
     const frame = await image.evaluate((element) => element.getBoundingClientRect().toJSON())
     const button = await buy.evaluate((element) => element.getBoundingClientRect().toJSON())
     expect(button.height).toBeGreaterThanOrEqual(44)

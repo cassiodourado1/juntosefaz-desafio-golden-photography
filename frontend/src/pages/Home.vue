@@ -38,21 +38,38 @@
         <p v-if="!gallery.length" role="status">Nenhuma fotografia disponível.</p>
         <ul :key="selected" class="gallery__grid fade-in">
           <li v-for="item in gallery" :key="item.id">
-            <button
-              class="gallery__photo"
-              :aria-label="'Ampliar ' + item.title"
-              @click="enlarge(item)"
-            >
-              <img
-                :src="item.previewUrl"
-                :alt="item.altText"
-                loading="lazy"
-                :width="item.width"
-                :height="item.height"
-              />
-            </button>
+            <div class="gallery__frame">
+              <PhotoLink
+                class="gallery__photo"
+                :photo="item"
+                :collection="selected || item.collections[0]?.slug"
+                :aria-label="'Ver detalhes de ' + item.title"
+              >
+                <img
+                  :src="item.previewUrl"
+                  :alt="item.altText"
+                  loading="lazy"
+                  :width="item.width"
+                  :height="item.height"
+                />
+              </PhotoLink>
+              <button
+                class="gallery__zoom"
+                :aria-label="'Ampliar ' + item.title"
+                @click="enlarge(item)"
+              >
+                ↗
+              </button>
+            </div>
             <div class="gallery__caption">
-              <h3>{{ item.title }}</h3>
+              <h3>
+                <PhotoLink
+                  class="link"
+                  :photo="item"
+                  :collection="selected || item.collections[0]?.slug"
+                  >{{ item.title }}</PhotoLink
+                >
+              </h3>
               <CartButton :product="item" />
             </div>
           </li>
@@ -79,6 +96,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import CartButton from '@/components/CartButton.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
+import PhotoLink from '@/components/home/PhotoLink.vue'
 import CollectionHero from '@/components/home/CollectionHero.vue'
 import { loadCatalog, type Product, type Collection } from '@/services/catalog'
 

@@ -60,15 +60,15 @@
   }
 
   &__photo {
-    @apply relative isolate col-start-1 row-start-1 block w-full cursor-zoom-in;
+    @apply relative isolate col-start-1 row-start-1 block w-full;
 
     img {
       @apply aspect-[.81] w-full object-cover;
     }
+  }
 
-    .hero__circle {
-      @apply absolute top-4 right-4 border-none bg-paper sm:top-auto sm:bottom-4;
-    }
+  &__zoom {
+    @apply relative col-start-1 row-start-1 m-4 cursor-zoom-in place-self-start justify-self-end border-none bg-paper sm:self-end;
   }
 
   &__figure {
