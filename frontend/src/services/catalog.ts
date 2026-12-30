@@ -8,6 +8,7 @@ export interface Collection {
 export interface Product {
   id: string
   title: string
+  description: string | null
   slug: string
   altText: string
   previewUrl: string

@@ -1,6 +1,6 @@
 <template>
   <header class="header">
-    <a href="#inicio" class="header__brand" aria-label="Golden Photography">
+    <RouterLink to="/#inicio" class="header__brand" aria-label="Golden Photography">
       <svg viewBox="0 0 52 52" aria-hidden="true">
         <circle cx="26" cy="26" r="24" />
         <path
@@ -8,10 +8,10 @@
         />
       </svg>
       <span>Golden<small>Photography</small></span>
-    </a>
+    </RouterLink>
     <nav class="header__nav" aria-label="Principal">
-      <a href="#inicio">Início</a>
-      <a href="#galeria">Galeria</a>
+      <RouterLink to="/#inicio">Início</RouterLink>
+      <RouterLink to="/#galeria">Galeria</RouterLink>
       <button type="button" @click="$emit('open-about')">Sobre o fotógrafo</button>
     </nav>
     <button type="button" class="header__cart" aria-haspopup="dialog" @click="cart.isOpen = true">
