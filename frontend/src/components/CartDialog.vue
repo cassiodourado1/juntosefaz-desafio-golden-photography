@@ -6,20 +6,20 @@
     @close="cart.isOpen = false"
   >
     <h2 id="cart-title" class="heading heading--large">Carrinho</h2>
-    <p v-if="!cart.items.length" role="status">Seu carrinho está vazio.</p>
+    <p v-if="!cart.items.length" class="copy" role="status">Seu carrinho está vazio.</p>
     <ul v-else>
       <li v-for="item in cart.items" :key="item.id" class="cart__item">
         <img :src="item.previewUrl" alt="" />
         <div>
-          <h3 class="heading">{{ item.title }}</h3>
-          {{ currency.format(Number(item.price)) }}
+          <h3 class="heading heading--small">{{ item.title }}</h3>
+          <span class="copy">{{ currency.format(Number(item.price)) }}</span>
         </div>
         <button class="link" :aria-label="'Remover ' + item.title" @click="cart.remove(item.id)">
           Remover
         </button>
       </li>
     </ul>
-    <p v-if="cart.items.length" class="cart__total" aria-live="polite">
+    <p v-if="cart.items.length" class="cart__total heading heading--small" aria-live="polite">
       Total <strong>{{ currency.format(cart.total) }}</strong>
     </p>
     <form method="dialog" class="cart__actions">

@@ -1,17 +1,17 @@
 @reference '../main.css';
 
 .checkout {
-  @apply mx-auto max-w-2xl space-y-6 py-8 md:py-14;
+  @apply mx-auto max-w-2xl space-y-6 py-8 md:py-12;
 
   &__item {
-    @apply grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-divider py-4;
+    @apply grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-divider py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto];
 
     img {
-      @apply h-16 w-12 object-cover;
+      @apply h-16 w-12 object-cover max-sm:row-span-2;
     }
   }
 
   &__total {
-    @apply flex items-center justify-between text-lg;
+    @apply flex items-center justify-between gap-3;
   }
 }
