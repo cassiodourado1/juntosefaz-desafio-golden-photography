@@ -47,3 +47,6 @@ __screenshots__/
 *.njsproj
 *.sln
 *.sw?
+
+# Prisma Client
+/backend/src/generated/prisma/
