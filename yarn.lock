@@ -4057,6 +4057,7 @@ __metadata:
     pinia: "npm:^4.1.0"
     postcss: "npm:^8.5.35"
     prettier: "npm:3.10.2"
+    qrcode.vue: "npm:3.6.0"
     sass: "npm:^1.109.0"
     tailwindcss: "npm:^4"
     typescript: "npm:~6.0.0"
@@ -5738,6 +5739,15 @@ __metadata:
   dependencies:
     hookified: "npm:^3.3.0"
   checksum: 10c0/66d6b3afc61186ce5d78b8a197843e9673e31f454c367aa20b6547b6e284687e82119f977b4ebb2e9949434e4ff7f215cfcc6ae4d16c9f61ea8293fc4970366b
+  languageName: node
+  linkType: hard
+
+"qrcode.vue@npm:3.6.0":
+  version: 3.6.0
+  resolution: "qrcode.vue@npm:3.6.0"
+  peerDependencies:
+    vue: ^3.0.0
+  checksum: 10c0/47324708259664311d378fc10b7b00c79c9966a7d192c54af7fe4a6406ce911e7940e82b2b004d880f49380b78999ab39d491d5a54743b0f66cfe4a2ce3a7529
   languageName: node
   linkType: hard
 

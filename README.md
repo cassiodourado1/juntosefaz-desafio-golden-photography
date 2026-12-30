@@ -86,6 +86,28 @@ Também configurei o [Swagger](http://localhost:3000/docs) para que você
 possa consultar e testar os endpoints direto pelo navegador. A especificação
 [OpenAPI](http://localhost:3000/docs-json) também está disponível em JSON.
 
+### Como testar o Pix
+
+Usei o [gateway de testes da Juntos Se Faz](https://www.juntosefaz.com.br/gateway/docs).
+No `backend/.env`, preencha `GATEWAY_API_URL` com
+`https://www.juntosefaz.com.br/gateway/api/v1` e `GATEWAY_API_TOKEN` com o token de staging.
+
+Adicione uma fotografia ao carrinho e confirme o pedido com dados fictícios.
+O QR Code é de teste e não gera cobrança. Com a página aberta, copie o ID
+que aparece depois de `/pagamento/` e substitua `ID_DO_PEDIDO` no comando abaixo.
+
+```bash
+yarn workspace backend pix:simulate ID_DO_PEDIDO approve
+```
+
+Para testar recusa, cancelamento ou expiração, troque `approve` por
+`decline`, `cancel` ou `expire`. Cada comando atua no Pix pendente do pedido.
+Se quiser testar vários resultados no mesmo pedido, gere um novo Pix a cada
+tentativa e deixe a aprovação por último.
+
+Como o gateway não guarda as transações, salvo o resultado no PostgreSQL.
+Enquanto o Pix estiver pendente, a página consulta a API a cada cinco segundos.
+
 ### Testes e build
 
 Para validar o schema do Prisma, rodar os testes unitários e gerar o build,

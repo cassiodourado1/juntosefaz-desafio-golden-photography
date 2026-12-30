@@ -13,6 +13,7 @@ const photo = {
 }
 const order = {
   id: '36cd1554-97d4-4ffa-8095-bc10077c5eb4',
+  accessToken: 'chave-teste',
   status: 'PENDING',
   total: '89.90',
   createdAt: '2026-12-30T12:00:00Z',
@@ -21,6 +22,12 @@ const order = {
 test.use({ reducedMotion: 'reduce' })
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/orders/*/payments/pix', (route) =>
+    route.fulfill({
+      status: 201,
+      json: { id: 'pix', status: 'PENDING', amount: order.total, pixCode: 'codigo-teste' },
+    }),
+  )
   await page.route('**/api/products/' + photo.slug, (route) => route.fulfill({ json: photo }))
   await page.route('**/api/orders', (route) => route.fulfill({ status: 201, json: order }))
 })
@@ -41,6 +48,12 @@ async function identify(page: Page) {
 test('envia apenas a identificação e os IDs e exibe o total confirmado pelo servidor', async ({
   page,
 }) => {
+  await page.route('**/api/orders/*/payments/pix', (route) =>
+    route.fulfill({
+      status: 201,
+      json: { id: 'pix', status: 'PENDING', amount: '79.90', pixCode: 'codigo-teste' },
+    }),
+  )
   await page.route('**/api/orders', (route) =>
     route.fulfill({ status: 201, json: { ...order, total: '79.90' } }),
   )

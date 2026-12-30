@@ -14,3 +14,17 @@ export function readEnvironment(source: NodeJS.ProcessEnv) {
   }
   return result.data
 }
+
+const gateway = z.object({
+  GATEWAY_API_URL: z
+    .string()
+    .trim()
+    .transform((url) => url.replace(/\/$/, ''))
+    .pipe(z.literal('https://www.juntosefaz.com.br/gateway/api/v1')),
+  GATEWAY_API_TOKEN: z.string().trim().regex(/^\S+$/),
+})
+
+export function readGatewayEnvironment(source: NodeJS.ProcessEnv) {
+  const result = gateway.safeParse(source)
+  return result.success ? result.data : null
+}
