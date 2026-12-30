@@ -5,7 +5,10 @@ import App from '../App.vue'
 import router from '../router'
 
 enableAutoUnmount(afterEach)
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 const collection = { id: '1', name: 'Caatinga', slug: 'caatinga', description: 'O sertão em flor' }
 const photo = {
@@ -100,6 +103,29 @@ describe('Home', () => {
     expect(wrapper.get('.gallery h3 a').attributes('href')).toBe(
       '/fotografias/ceu-do-sertao/branco-sobre-azul',
     )
+  })
+
+  it('restaura o filtro e indica a seção correta ao voltar dos detalhes', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const other = { ...photo, id: '2', collections: [], isFeatured: false }
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.endsWith('/collections')) return Response.json([collection])
+      return Response.json(url.endsWith('/products') ? [photo, other] : photo)
+    })
+    const wrapper = await openHome()
+    const active = 'nav a[aria-current="location"]'
+    expect(wrapper.get(active).text()).toBe('Início')
+    await wrapper.get('.gallery__filters button:last-child').trigger('click')
+    await router.push(wrapper.get<HTMLAnchorElement>('a.gallery__photo').element.pathname)
+    await flushPromises()
+    expect(wrapper.find(active).exists()).toBe(false)
+    await router.push('/' + wrapper.get<HTMLAnchorElement>('main a').element.hash)
+    await flushPromises()
+    expect(wrapper.get(active).text()).toBe('Galeria')
+    expect(wrapper.get('.gallery__filters [aria-pressed="true"]').text()).toBe(collection.name)
+    expect(wrapper.findAll('.gallery__grid li')).toHaveLength(1)
+    await wrapper.get('.gallery__filters button:first-child').trigger('click')
+    expect(wrapper.findAll('.gallery__grid li')).toHaveLength(2)
   })
 
   it.each([

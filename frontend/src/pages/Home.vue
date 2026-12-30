@@ -93,7 +93,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRoute } from 'vue-router'
+import { useGalleryStore } from '@/stores/gallery'
 import CartButton from '@/components/CartButton.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import PhotoLink from '@/components/home/PhotoLink.vue'
@@ -102,7 +105,8 @@ import { loadCatalog, type Product, type Collection } from '@/services/catalog'
 
 const products = ref<Product[]>([])
 const collections = ref<Collection[]>([])
-const selected = ref('')
+const { selected } = storeToRefs(useGalleryStore())
+const route = useRoute()
 const loading = ref(true)
 const failed = ref(false)
 const photo = ref<Product>()
@@ -123,8 +127,10 @@ async function refresh() {
   failed.value = false
   try {
     const catalog = await loadCatalog(controller.signal)
+    if (controller.signal.aborted) return
     products.value = catalog.products
     collections.value = catalog.collections
+    if (!catalog.collections.some((item) => item.slug === selected.value)) selected.value = ''
   } catch {
     failed.value = !controller.signal.aborted
   } finally {
@@ -137,7 +143,13 @@ function enlarge(item: Product) {
   preview.value?.showModal()
 }
 
-onMounted(refresh)
+onMounted(async () => {
+  await refresh()
+  await nextTick()
+  if (!controller.signal.aborted && route.hash === '#galeria') {
+    document.getElementById('galeria')?.scrollIntoView()
+  }
+})
 onUnmounted(() => controller.abort())
 </script>
 
