@@ -1,62 +1,3 @@
-<script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-
-const sections = ['Cores', 'Tipografia', 'Espaçamento', 'Ações', 'Formulários', 'Feedback']
-const colors = [
-  'ink',
-  'gold',
-  'gold-hover',
-  'gold-logo',
-  'gold-accent',
-  'paper',
-  'body',
-  'muted',
-  'divider',
-  'control-border',
-  'badge',
-  'backdrop',
-]
-const values = ref<Record<string, string>>({})
-const message = ref('')
-const selected = ref(false)
-const email = ref('')
-const accepted = ref(false)
-const emailError = ref('')
-
-function validateEmail(event: Event) {
-  const input = event.target as HTMLInputElement
-  if (event.type === 'input' && !emailError.value) return
-  emailError.value = input.validity.valid ? '' : 'Informe um e-mail válido.'
-}
-
-function resetExamples() {
-  selected.value = false
-  accepted.value = false
-  email.value = ''
-  emailError.value = ''
-  message.value = ''
-}
-
-onMounted(() => {
-  const theme = getComputedStyle(document.documentElement)
-  for (const name of colors) {
-    values.value[name] = theme.getPropertyValue('--color-' + name).trim()
-  }
-})
-
-async function copyColor(name: string) {
-  const value = values.value[name]
-  if (!value) return
-  try {
-    await navigator.clipboard.writeText(value)
-    message.value = name + ' · ' + value + ' copiado.'
-  } catch {
-    message.value = 'Copie manualmente o valor de ' + name + ' · ' + value
-  }
-}
-</script>
-
 <template>
   <div class="guide">
     <header class="guide__bar">
@@ -188,5 +129,64 @@ async function copyColor(name: string) {
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+
+const sections = ['Cores', 'Tipografia', 'Espaçamento', 'Ações', 'Formulários', 'Feedback']
+const colors = [
+  'ink',
+  'gold',
+  'gold-hover',
+  'gold-logo',
+  'gold-accent',
+  'paper',
+  'body',
+  'muted',
+  'divider',
+  'control-border',
+  'badge',
+  'backdrop',
+]
+const values = ref<Record<string, string>>({})
+const message = ref('')
+const selected = ref(false)
+const email = ref('')
+const accepted = ref(false)
+const emailError = ref('')
+
+function validateEmail(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (event.type === 'input' && !emailError.value) return
+  emailError.value = input.validity.valid ? '' : 'Informe um e-mail válido.'
+}
+
+function resetExamples() {
+  selected.value = false
+  accepted.value = false
+  email.value = ''
+  emailError.value = ''
+  message.value = ''
+}
+
+onMounted(() => {
+  const theme = getComputedStyle(document.documentElement)
+  for (const name of colors) {
+    values.value[name] = theme.getPropertyValue('--color-' + name).trim()
+  }
+})
+
+async function copyColor(name: string) {
+  const value = values.value[name]
+  if (!value) return
+  try {
+    await navigator.clipboard.writeText(value)
+    message.value = name + ' · ' + value + ' copiado.'
+  } catch {
+    message.value = 'Copie manualmente o valor de ' + name + ' · ' + value
+  }
+}
+</script>
 
 <style scoped lang="scss" src="@/assets/styles/pages/style-guide.scss"></style>
