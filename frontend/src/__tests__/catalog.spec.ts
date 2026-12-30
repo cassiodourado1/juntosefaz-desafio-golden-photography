@@ -9,7 +9,7 @@ describe('Consulta de fotografia', () => {
 
   it('consulta a fotografia pelo slug e mantém o preço retornado pela API', async () => {
     const photo = { slug, price: '79.90' }
-    const request = vi.fn().mockResolvedValue(Response.json(photo))
+    const request = vi.fn<typeof fetch>().mockResolvedValue(Response.json(photo))
     vi.stubGlobal('fetch', request)
 
     await expect(loadProduct(slug, signal)).resolves.toEqual(photo)
