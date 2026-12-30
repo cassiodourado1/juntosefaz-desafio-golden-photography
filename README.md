@@ -45,6 +45,8 @@ rode os comandos abaixo na raiz do projeto.
 yarn install
 cp -n backend/.env.example backend/.env
 docker compose up -d --wait postgres
+yarn workspace backend exec prisma migrate deploy
+yarn workspace backend db:seed
 yarn workspace backend dev
 ```
 
@@ -52,6 +54,17 @@ Só é preciso copiar o arquivo `.env.example` na primeira execução.
 O banco fica disponível em `127.0.0.1:5434` e as credenciais do Compose
 são apenas para uso local. Se o Vite estiver rodando em outra porta,
 ajuste a variável `FRONTEND_URL` no arquivo `backend/.env`.
+
+### Catálogo de fotografias
+
+Para popular o banco com minhas fotografias e coleções, criei um seed
+que identifica os registros pelo slug. Você pode rodar
+`yarn workspace backend db:seed` novamente sem duplicar as fotos
+ou alterar os preços já cadastrados. Os valores são ilustrativos.
+
+Deixei apenas as prévias em WebP na pasta `frontend/public/images/catalog`.
+Os originais ficam em `backend/storage/originals/<slug>.jpg` no ambiente
+local e estão fora do Git. Para visualizar o catálogo, bastam as prévias.
 
 ### Como verificar se está tudo funcionando
 
