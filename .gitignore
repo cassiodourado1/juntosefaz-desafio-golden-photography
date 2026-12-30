@@ -50,3 +50,6 @@ __screenshots__/
 
 # Prisma Client
 /backend/src/generated/prisma/
+
+# Private photographs
+/backend/storage/originals/

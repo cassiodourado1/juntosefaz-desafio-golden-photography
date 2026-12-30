@@ -10,7 +10,8 @@
     "test": "yarn db:generate && node --require ts-node/register --test src/**/*.spec.ts",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "yarn db:generate && prisma db seed"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.3",

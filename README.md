@@ -45,6 +45,8 @@ rode os comandos abaixo na raiz do projeto.
 yarn install
 cp -n backend/.env.example backend/.env
 docker compose up -d --wait postgres
+yarn workspace backend exec prisma migrate deploy
+yarn workspace backend db:seed
 yarn workspace backend dev
 ```
 
@@ -52,6 +54,26 @@ Só é preciso copiar o arquivo `.env.example` na primeira execução.
 O banco fica disponível em `127.0.0.1:5434` e as credenciais do Compose
 são apenas para uso local. Se o Vite estiver rodando em outra porta,
 ajuste a variável `FRONTEND_URL` no arquivo `backend/.env`.
+
+### Catálogo de fotografias
+
+Para popular o banco com minhas fotografias e coleções, criei um seed
+que identifica os registros pelo slug. Você pode rodar
+`yarn workspace backend db:seed` novamente sem duplicar as fotos
+ou alterar os preços já cadastrados. Os valores são ilustrativos.
+
+Deixei apenas as prévias em WebP na pasta `frontend/public/images/catalog`.
+Os originais ficam em `backend/storage/originals/<slug>.jpg` no ambiente
+local e estão fora do Git. Para visualizar o catálogo, bastam as prévias.
+
+Para testar o catálogo, usei estas rotas no [Swagger](http://localhost:3000/docs).
+
+- [GET /api/products](http://localhost:3000/api/products) lista as fotografias ativas com os destaques primeiro.
+- [GET /api/products/branco-sobre-azul](http://localhost:3000/api/products/branco-sobre-azul) busca uma fotografia pelo slug. Se ela estiver inativa ou não existir, a API retorna 404.
+- [GET /api/collections](http://localhost:3000/api/collections) lista as coleções ativas em ordem alfabética.
+
+O campo `price` traz o valor em reais como texto, por exemplo `"49.90"`.
+O caminho em `previewUrl` é relativo ao endereço do frontend.
 
 ### Como verificar se está tudo funcionando
 
@@ -75,9 +97,8 @@ yarn workspace backend test
 yarn workspace backend build
 ```
 
-Nos testes unitários, simulei os dois cenários de comunicação com o banco,
-tanto o de sucesso quanto o de falha. Dessa forma, você consegue rodar os
-testes mesmo com o PostgreSQL desligado.
+Nos testes do catálogo, faço requisições HTTP à API com o Prisma simulado.
+Assim, dá para rodar os testes mesmo com o PostgreSQL desligado.
 
 Os comandos de desenvolvimento, teste e build já geram o Prisma Client.
 Para encerrar o PostgreSQL e manter os dados no volume local, execute
