@@ -1,0 +1,25 @@
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    @apply scroll-smooth;
+  }
+
+  .photo-fade {
+    &-leave-active {
+      @apply pointer-events-none z-10 transition-opacity duration-300 ease-out;
+    }
+
+    &-leave-to {
+      @apply opacity-0;
+    }
+  }
+
+  .fade-in {
+    animation: fade-in 220ms ease-out;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
