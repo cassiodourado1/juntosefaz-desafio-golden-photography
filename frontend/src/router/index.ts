@@ -6,7 +6,10 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     if (to.hash === '#galeria' || to.hash === '#inicio') return { el: to.hash }
-    if (to.path !== from.path && (to.name === 'details' || to.name === 'checkout'))
+    if (
+      to.path !== from.path &&
+      (to.name === 'details' || to.name === 'checkout' || to.name === 'payment')
+    )
       return { top: 0 }
   },
   routes: [
@@ -21,6 +24,12 @@ const router = createRouter({
       path: '/checkout',
       name: 'checkout',
       component: () => import('@/pages/Checkout.vue'),
+    },
+    {
+      path: '/pagamento/:orderId',
+      name: 'payment',
+      component: () => import('@/pages/Payment.vue'),
+      props: true,
     },
     {
       path: '/style-guide',

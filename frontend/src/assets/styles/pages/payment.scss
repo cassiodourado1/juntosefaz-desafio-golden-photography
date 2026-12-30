@@ -1,0 +1,36 @@
+@reference '../main.css';
+
+.payment {
+  @apply mx-auto max-w-2xl space-y-6 py-8 md:py-12;
+
+  &__summary {
+    @apply flex flex-wrap items-center justify-between gap-3 border-y border-divider py-4;
+    strong {
+      @apply ml-2;
+    }
+  }
+
+  &__pix {
+    @apply grid items-center gap-6 border-b border-divider pb-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8;
+  }
+
+  &__qr {
+    @apply h-auto max-w-full justify-self-center;
+  }
+
+  &__actions {
+    @apply grid min-w-0 grid-cols-1 gap-4;
+
+    .copy:empty {
+      @apply sr-only;
+    }
+  }
+
+  &__photo {
+    @apply flex items-center gap-4 border-b border-divider py-3;
+
+    img {
+      @apply h-16 w-12 object-cover;
+    }
+  }
+}

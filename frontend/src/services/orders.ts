@@ -9,6 +9,7 @@ export interface Customer {
 
 export interface PendingOrder {
   id: string
+  accessToken: string
   status: 'PENDING'
   total: string
   createdAt: string
@@ -34,7 +35,10 @@ export async function createOrder(customer: Customer, productIds: string[]): Pro
 
   const order = await response.json()
   if (
-    !order?.id ||
+    typeof order?.id !== 'string' ||
+    !order.id ||
+    typeof order.accessToken !== 'string' ||
+    !order.accessToken ||
     order.status !== 'PENDING' ||
     typeof order.total !== 'string' ||
     !/^\d+\.\d{2}$/.test(order.total) ||
