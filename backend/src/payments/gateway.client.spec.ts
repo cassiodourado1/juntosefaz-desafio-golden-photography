@@ -78,3 +78,23 @@ test('envia a referência e o valor do Pix e valida a resposta do sandbox', asyn
   await assert.rejects(gateway.createPix('outra', 0.01), BadGatewayException)
   await assert.rejects(gateway.createPix('tentativa', 0.02), BadGatewayException)
 })
+
+test('valida a ação, o ambiente e o identificador antes de aceitar a simulação', async (t) => {
+  const data = {
+    id: 'payments_demo',
+    type: 'payments',
+    environment: 'staging',
+    simulated: true,
+    status: 'cancelled',
+  }
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(data))
+  const gateway = new GatewayClient()
+  assert.equal(await gateway.simulate(data.id, 'cancel'), 'CANCELED')
+  const [target, options] = request.mock.calls[0].arguments
+  assert.equal(target, url + '/payments/payments_demo/cancel')
+  assert.equal(options?.method, 'POST')
+  await assert.rejects(gateway.simulate(data.id, 'approve'), BadGatewayException)
+  await assert.rejects(gateway.simulate('outro', 'cancel'), BadGatewayException)
+  data.simulated = false
+  await assert.rejects(gateway.simulate(data.id, 'cancel'), BadGatewayException)
+})

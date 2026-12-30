@@ -2,6 +2,13 @@ import { BadGatewayException, Injectable, ServiceUnavailableException } from '@n
 import { z } from 'zod'
 import { readGatewayEnvironment } from '../config/environment'
 
+export const actions = {
+  approve: ['approved', 'APPROVED'],
+  decline: ['declined', 'DECLINED'],
+  cancel: ['cancelled', 'CANCELED'],
+  expire: ['expired', 'EXPIRED'],
+} as const
+
 @Injectable()
 export class GatewayClient {
   private readonly config = readGatewayEnvironment(process.env)
@@ -40,6 +47,22 @@ export class GatewayClient {
       .safeParse(response)
     if (!result.success) throw new BadGatewayException('Resposta inválida ao gerar o Pix.')
     return { gatewayId: result.data.id, pixCode: result.data.pix_code }
+  }
+
+  async simulate(gatewayId: string, action: keyof typeof actions) {
+    const [expected, status] = actions[action]
+    const response = await this.request(`/payments/${encodeURIComponent(gatewayId)}/${action}`, {})
+    const result = z
+      .object({
+        id: z.literal(gatewayId),
+        type: z.literal('payments'),
+        simulated: z.literal(true),
+        environment: z.literal('staging'),
+        status: z.literal(expected),
+      })
+      .safeParse(response)
+    if (!result.success) throw new BadGatewayException('O gateway não confirmou a simulação.')
+    return status
   }
 
   private async request(path: string, body?: Record<string, unknown>): Promise<unknown> {

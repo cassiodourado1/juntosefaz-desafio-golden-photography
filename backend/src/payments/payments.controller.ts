@@ -58,6 +58,19 @@ export class PaymentsController {
     return this.payments.createPix(orderId)
   }
 
+  @Get('latest')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Retoma a última tentativa de pagamento do pedido' })
+  @ApiOkResponse({ type: PaymentDto })
+  @ApiNotFoundResponse({ description: 'Pedido sem tentativa de pagamento.' })
+  async latest(
+    @Param('orderId', ParseUUIDPipe) orderId: string,
+    @Headers('authorization') auth: string | undefined,
+  ): Promise<PaymentDto> {
+    await this.payments.authorize(orderId, auth)
+    return this.payments.find(orderId)
+  }
+
   @Get(':paymentId')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Consulta o pagamento registrado para este pedido' })

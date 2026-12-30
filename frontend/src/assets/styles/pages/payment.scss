@@ -20,10 +20,6 @@
 
   &__actions {
     @apply grid min-w-0 grid-cols-1 gap-4;
-
-    .copy:empty {
-      @apply sr-only;
-    }
   }
 
   &__photo {

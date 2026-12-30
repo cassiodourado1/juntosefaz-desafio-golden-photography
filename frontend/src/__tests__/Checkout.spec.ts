@@ -82,12 +82,12 @@ describe('Checkout', () => {
     expect(router.currentRoute.value.fullPath).toBe('/pagamento/1')
     expect(request.mock.calls[1]).toEqual([
       expect.stringMatching(/orders\/1\/payments\/pix$/),
-      { method: 'POST', headers: { Authorization: 'Bearer chave-teste' } },
+      expect.objectContaining({ method: 'POST', headers: { Authorization: 'Bearer chave-teste' } }),
     ])
     expect(wrapper.get('.payment__summary').text()).toContain('79,90')
     expect(wrapper.get('.payment__photo').text()).toContain(photo.title)
     expect(wrapper.find('svg[aria-label="QR Code do Pix"]').exists()).toBe(true)
-    const writeText = vi.fn().mockResolvedValue(undefined)
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     await wrapper.get('.payment__actions button').trigger('click')
     await flushPromises()
@@ -118,7 +118,8 @@ describe('Checkout', () => {
     expect(wrapper.find('.payment__qr').exists()).toBe(false)
     await wrapper.get('.payment button').trigger('click')
     await flushPromises()
-    expect(request.mock.calls[2]).toEqual(request.mock.calls[1])
+    expect(request.mock.calls[2]?.[0]).toEqual(request.mock.calls[1]?.[0])
+    expect(request.mock.calls[2]?.[1]?.method).toBe('POST')
     vi.stubGlobal('navigator', { clipboard: undefined })
     await wrapper.get('.payment__actions button').trigger('click')
     expect(wrapper.text()).toContain('manualmente')

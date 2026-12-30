@@ -75,9 +75,10 @@ export class PaymentsService {
     }
   }
 
-  async find(orderId: string, paymentId: string) {
-    const payment = await this.prisma.payment.findUnique({
-      where: { id: paymentId, orderId },
+  async find(orderId: string, paymentId?: string) {
+    const payment = await this.prisma.payment.findFirst({
+      where: { orderId, ...(paymentId && { id: paymentId }) },
+      orderBy: { createdAt: 'desc' },
       select: { id: true, amount: true, status: true, pixCode: true },
     })
     if (!payment) throw new NotFoundException('Pagamento não encontrado.')

@@ -8,6 +8,7 @@
     "build": "yarn db:generate && tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "test": "yarn db:generate && node --require ts-node/register --test src/**/*.spec.ts",
+    "pix:simulate": "node --require ts-node/register src/payments/simulate-pix.ts",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev",

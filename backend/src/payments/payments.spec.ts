@@ -32,8 +32,8 @@ const database = {
   payment: {
     create: () => payment,
     update: () => payment,
-    findUnique: ({ where }: Prisma.PaymentFindUniqueArgs) =>
-      where.id === payment.id && where.orderId === orderId
+    findFirst: ({ where }: Prisma.PaymentFindFirstArgs) =>
+      where?.orderId === orderId && (!where.id || where.id === payment.id)
         ? { ...payment, status: 'APPROVED' }
         : null,
   },
@@ -103,4 +103,16 @@ test('consulta o status local e oculta o código após a aprovação', async () 
   })
   assert.equal((await fetch(url + '/' + randomUUID(), { headers })).status, 404)
   assert.equal((await fetch(url + '/invalido', { headers })).status, 400)
+})
+
+test('retoma o último pagamento apenas com a chave do pedido', async () => {
+  assert.equal((await fetch(url + '/latest')).status, 401)
+  const result = await fetch(url + '/latest', { headers })
+  assert.equal(result.status, 200)
+  assert.deepEqual(await result.json(), {
+    id: payment.id,
+    amount: '0.15',
+    status: 'APPROVED',
+    pixCode: null,
+  })
 })
