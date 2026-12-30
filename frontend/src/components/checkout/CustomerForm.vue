@@ -9,6 +9,7 @@
         class="field__input"
         name="customerName"
         autocomplete="name"
+        :disabled="busy"
         required
         :aria-invalid="Boolean(nameError)"
         :aria-describedby="nameError ? 'name-error' : undefined"
@@ -29,6 +30,7 @@
         placeholder="nome@exemplo.com"
         name="customerEmail"
         autocomplete="email"
+        :disabled="busy"
         required
         pattern=".+@.+[.].+"
         :aria-invalid="Boolean(emailError)"
@@ -47,8 +49,11 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
 
+import type { Customer } from '@/services/orders'
+
+defineProps<{ busy?: boolean }>()
 const emit = defineEmits<{
-  confirm: [customer: { customerName: string; customerEmail: string }]
+  confirm: [customer: Customer]
 }>()
 
 const nameInput = useTemplateRef<HTMLInputElement>('nameInput')

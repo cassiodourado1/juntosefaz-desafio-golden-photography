@@ -1,3 +1,5 @@
+import { api } from './api'
+
 export interface Collection {
   id: string
   name: string
@@ -18,8 +20,6 @@ export interface Product {
   isFeatured: boolean
   collections: Collection[]
 }
-
-const api = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
 async function list<T>(resource: string, signal: AbortSignal): Promise<T[]> {
   const response = await fetch(`${api}/${resource}`, { signal })
