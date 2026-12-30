@@ -1,4 +1,10 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { createHash } from 'node:crypto'
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common'
 import { PrismaService } from '../database/prisma.service'
 import { type PaymentStatus, Prisma } from '../generated/prisma/client'
 import { GatewayClient } from './gateway.client'
@@ -9,6 +15,16 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly gateway: GatewayClient,
   ) {}
+
+  async authorize(orderId: string, auth?: string) {
+    const token = /^Bearer ([a-f0-9]{64})$/i.exec(auth ?? '')?.[1]
+    if (!token) throw new UnauthorizedException()
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId, accessTokenHash: createHash('sha256').update(token).digest('hex') },
+      select: { id: true },
+    })
+    if (!order) throw new UnauthorizedException()
+  }
 
   async createPix(orderId: string) {
     const order = await this.prisma.order.findUnique({
@@ -56,6 +72,19 @@ export class PaymentsService {
         data: { status: 'FAILED' },
       })
       throw error
+    }
+  }
+
+  async find(orderId: string, paymentId: string) {
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: paymentId, orderId },
+      select: { id: true, amount: true, status: true, pixCode: true },
+    })
+    if (!payment) throw new NotFoundException('Pagamento não encontrado.')
+    return {
+      ...payment,
+      amount: payment.amount.toFixed(2),
+      pixCode: payment.status === 'PENDING' ? payment.pixCode : null,
     }
   }
 

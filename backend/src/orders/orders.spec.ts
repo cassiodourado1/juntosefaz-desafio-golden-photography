@@ -71,7 +71,9 @@ function post(body: unknown) {
 test('POST /api/orders retorna 201 com pedido pendente e total em reais', async () => {
   const response = await post({ ...input, customerName: ' Ana Silva ' })
   assert.equal(response.status, 201)
-  assert.deepEqual(await response.json(), {
+  const { accessToken, ...result } = await response.json()
+  assert.match(accessToken, /^[a-f0-9]{64}$/)
+  assert.deepEqual(result, {
     ...order,
     createdAt: order.createdAt.toISOString(),
     total: '0.30',

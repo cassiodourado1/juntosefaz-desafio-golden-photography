@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto'
 import { ConflictException, Injectable } from '@nestjs/common'
 import { PrismaService } from '../database/prisma.service'
 import { Prisma } from '../generated/prisma/client'
@@ -18,8 +19,10 @@ export class OrdersService {
         throw new ConflictException('Uma ou mais fotografias estão indisponíveis.')
       }
 
+      const accessToken = randomBytes(32).toString('hex')
       const order = await tx.order.create({
         data: {
+          accessTokenHash: createHash('sha256').update(accessToken).digest('hex'),
           customerName,
           customerEmail,
           items: {
@@ -33,7 +36,7 @@ export class OrdersService {
         (sum, product) => sum.plus(product.price),
         new Prisma.Decimal(0),
       )
-      return { ...order, total: total.toFixed(2) }
+      return { ...order, accessToken, total: total.toFixed(2) }
     })
   }
 }

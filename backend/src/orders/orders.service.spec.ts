@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { strict as assert } from 'node:assert'
 import { mock, test } from 'node:test'
 import { ConflictException } from '@nestjs/common'
@@ -28,13 +29,14 @@ function setup(available: typeof products) {
 
 test('grava os itens com os preços do banco e calcula o total em reais', async () => {
   const { service, findMany, create } = setup(products)
-  const result = await service.create(input)
+  const { accessToken, ...result } = await service.create(input)
   assert.deepEqual(result, { ...order, total: '149.80' })
   assert.deepEqual(findMany.mock.calls[0].arguments[0].where, {
     id: { in: input.productIds },
     isActive: true,
   })
   assert.deepEqual(create.mock.calls[0].arguments[0].data, {
+    accessTokenHash: createHash('sha256').update(accessToken).digest('hex'),
     customerName: input.customerName,
     customerEmail: input.customerEmail,
     items: { create: products.map(({ id, price }) => ({ productId: id, price })) },

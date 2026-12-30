@@ -20,6 +20,11 @@ async function bootstrap() {
     .setTitle('Golden Photography')
     .setDescription('API da loja de fotografias autorais.')
     .setVersion('1.0')
+    .addBearerAuth({
+      type: 'http',
+      scheme: 'bearer',
+      description: 'Use o accessToken retornado por POST /api/orders.',
+    })
     .build()
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config))
 

@@ -5,6 +5,9 @@ export class OrderDto {
   @ApiProperty({ format: 'uuid' })
   id!: string
 
+  @ApiProperty({ description: 'Chave de acesso aos pagamentos deste pedido. Envie como Bearer.' })
+  accessToken!: string
+
   @ApiProperty({ enum: OrderStatus, example: OrderStatus.PENDING })
   status!: OrderStatus
 
