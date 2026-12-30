@@ -24,8 +24,11 @@ async function seed() {
           originalKey: `originals/${product.slug}.jpg`,
           collections: { connect: links },
         },
-        // Preserve price and other product details when re-running the seed.
-        update: { collections: { connect: links } },
+        update: {
+          title: product.title,
+          description: product.description,
+          collections: { connect: links },
+        },
       })
     }
   })

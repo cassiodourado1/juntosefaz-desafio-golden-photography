@@ -23,7 +23,7 @@
       @apply min-h-11 cursor-pointer content-center py-2 hover:text-gold;
     }
 
-    a:first-child {
+    a[aria-current='location'] {
       @apply border-b border-gold;
     }
   }

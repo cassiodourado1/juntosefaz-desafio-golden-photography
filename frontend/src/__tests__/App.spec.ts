@@ -5,12 +5,16 @@ import App from '../App.vue'
 import router from '../router'
 
 enableAutoUnmount(afterEach)
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 const collection = { id: '1', name: 'Caatinga', slug: 'caatinga', description: 'O sertão em flor' }
 const photo = {
   id: '1',
   title: 'Branco sobre azul',
+  slug: 'branco-sobre-azul',
   isFeatured: true,
   price: '49.90',
   collections: [collection],
@@ -66,6 +70,62 @@ describe('Home', () => {
     await wrapper.get('[aria-pressed="false"]').trigger('click')
     expect(wrapper.findAll('li')).toHaveLength(3)
     expect(request).toHaveBeenCalledTimes(2)
+  })
+
+  it('usa a coleção do destaque e respeita o filtro da galeria nos links de detalhes', async () => {
+    const sky = { ...collection, id: '2', name: 'Céu do Sertão', slug: 'ceu-do-sertao' }
+    const products = [
+      { ...photo, collections: [collection, sky] },
+      { ...photo, id: '2', slug: 'palma-em-flor', title: 'Palma em flor' },
+      { ...photo, id: '3', collections: [] },
+    ]
+    vi.stubGlobal('fetch', async (url: string) =>
+      Response.json(url.endsWith('/products') ? products : [collection, sky]),
+    )
+    const wrapper = await openHome()
+    const path = '/fotografias/caatinga/branco-sobre-azul'
+    expect(wrapper.get('a.hero__photo').attributes('href')).toBe(path)
+    expect(wrapper.get('a.gallery__photo').attributes('href')).toBe(path)
+    expect(wrapper.get('figcaption a').attributes('href')).toBe(path)
+    expect(wrapper.get('.gallery h3 a').attributes('href')).toBe(path)
+    expect(wrapper.findAll('.gallery h3 a')).toHaveLength(2)
+    await wrapper.get('[aria-label="Próxima foto"]').trigger('click')
+    expect(wrapper.get('a.hero__photo').attributes('href')).toBe(
+      '/fotografias/caatinga/palma-em-flor',
+    )
+    expect(wrapper.get('figcaption a').attributes('href')).toBe(
+      '/fotografias/caatinga/palma-em-flor',
+    )
+    await wrapper.get('.gallery__filters button:last-child').trigger('click')
+    expect(wrapper.get('a.gallery__photo').attributes('href')).toBe(
+      '/fotografias/ceu-do-sertao/branco-sobre-azul',
+    )
+    expect(wrapper.get('.gallery h3 a').attributes('href')).toBe(
+      '/fotografias/ceu-do-sertao/branco-sobre-azul',
+    )
+  })
+
+  it('restaura o filtro e indica a seção correta ao voltar dos detalhes', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const other = { ...photo, id: '2', collections: [], isFeatured: false }
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.endsWith('/collections')) return Response.json([collection])
+      return Response.json(url.endsWith('/products') ? [photo, other] : photo)
+    })
+    const wrapper = await openHome()
+    const active = 'nav a[aria-current="location"]'
+    expect(wrapper.get(active).text()).toBe('Início')
+    await wrapper.get('.gallery__filters button:last-child').trigger('click')
+    await router.push(wrapper.get<HTMLAnchorElement>('a.gallery__photo').element.pathname)
+    await flushPromises()
+    expect(wrapper.find(active).exists()).toBe(false)
+    await router.push('/' + wrapper.get<HTMLAnchorElement>('main a').element.hash)
+    await flushPromises()
+    expect(wrapper.get(active).text()).toBe('Galeria')
+    expect(wrapper.get('.gallery__filters [aria-pressed="true"]').text()).toBe(collection.name)
+    expect(wrapper.findAll('.gallery__grid li')).toHaveLength(1)
+    await wrapper.get('.gallery__filters button:first-child').trigger('click')
+    expect(wrapper.findAll('.gallery__grid li')).toHaveLength(2)
   })
 
   it.each([

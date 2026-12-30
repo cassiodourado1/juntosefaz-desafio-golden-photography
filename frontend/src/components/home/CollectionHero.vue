@@ -23,10 +23,11 @@
       </div>
     </div>
     <figure class="hero__figure">
-      <button
+      <PhotoLink
         class="hero__photo"
-        :aria-label="'Ampliar ' + current.title"
-        @click="$emit('preview', current)"
+        :photo="current"
+        :collection="collection.slug"
+        :aria-label="'Ver detalhes de ' + current.title"
       >
         <span class="hero__frame">
           <Transition name="photo-fade">
@@ -38,11 +39,19 @@
             />
           </Transition>
         </span>
-        <span class="hero__circle" aria-hidden="true">↗</span>
+      </PhotoLink>
+      <button
+        class="hero__circle hero__zoom"
+        :aria-label="'Ampliar ' + current.title"
+        @click="$emit('preview', current)"
+      >
+        ↗
       </button>
       <CartButton class="hero__buy" :product="current" hide-price />
       <figcaption aria-live="polite" aria-atomic="true">
-        <em>{{ current.title }}</em>
+        <PhotoLink class="link" :photo="current" :collection="collection.slug"
+          ><em>{{ current.title }}</em></PhotoLink
+        >
         <span>{{ currency.format(Number(current.price)) }}</span>
       </figcaption>
     </figure>
@@ -60,6 +69,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { currency } from '@/utils/currency'
+import PhotoLink from './PhotoLink.vue'
 import CartButton from '@/components/CartButton.vue'
 import type { Collection, Product } from '@/services/catalog'
 

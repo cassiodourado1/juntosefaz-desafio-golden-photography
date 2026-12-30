@@ -23,8 +23,16 @@
     @apply grid grid-cols-1 gap-9 md:grid-cols-2 md:gap-[3vw];
   }
 
+  &__frame {
+    @apply relative;
+  }
+
+  &__zoom {
+    @apply absolute top-4 right-4 grid size-11 cursor-zoom-in place-items-center rounded-full bg-paper text-2xl hover:text-gold sm:top-auto sm:bottom-4;
+  }
+
   &__photo {
-    @apply block w-full cursor-zoom-in text-left hover:text-gold;
+    @apply block w-full;
 
     img {
       @apply aspect-[.85] h-auto w-full object-cover;

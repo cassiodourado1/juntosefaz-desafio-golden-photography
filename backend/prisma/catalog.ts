@@ -8,7 +8,9 @@ export const products = [
   {
     slug: 'branco-sobre-azul',
     price: '89.90',
-    title: 'Branco sobre azul',
+    title: 'Florada da Caatinga',
+    description:
+      'A barriguda é uma das árvores símbolo da Caatinga. Nessa foto, tem tanta flor branca que mal dá pra ver os galhos.',
     altText: 'Árvore de flores brancas entre arbustos da Caatinga sob o céu azul.',
     width: 2256,
     height: 4000,
@@ -19,6 +21,8 @@ export const products = [
     slug: 'caminho-de-flores',
     price: '59.90',
     title: 'Caminho de flores',
+    description:
+      'Na beira da estrada de terra, a barriguda em flor chama a atenção de quem passa por ali.',
     altText: 'Barriguda com flores brancas à beira de uma estrada de terra.',
     width: 3024,
     height: 4032,
@@ -29,6 +33,8 @@ export const products = [
     slug: 'lua-sobre-a-copa',
     price: '79.90',
     title: 'Lua sobre a copa',
+    description:
+      'Primeiro a gente repara na árvore florida no meio do capim seco. A lua, bem em cima da copa, é fácil deixar passar.',
     altText: 'Lua acima de uma árvore de copa florida em um campo de capim seco.',
     width: 3024,
     height: 4032,
@@ -39,6 +45,8 @@ export const products = [
     slug: 'palma-em-flor',
     price: '39.90',
     title: 'Palma em flor',
+    description:
+      'Na mesma palma, algumas flores já se abriram. Outras ainda são pequenos botões alaranjados.',
     altText: 'Flores amarelas e botões alaranjados entre as raquetes verdes de uma palma.',
     width: 3000,
     height: 4000,
@@ -49,6 +57,7 @@ export const products = [
     slug: 'lua-entre-galhos',
     price: '64.90',
     title: 'Lua entre galhos',
+    description: 'Por uma pequena abertura entre os galhos, dá pra ver a lua ainda de dia.',
     altText: 'Lua clara no céu azul emoldurada por galhos finos com folhas novas.',
     width: 2252,
     height: 4000,
@@ -59,6 +68,7 @@ export const products = [
     slug: 'ultima-luz-na-estrada',
     price: '84.90',
     title: 'Última luz na estrada',
+    description: 'Os caminhões já estão de farol aceso e ainda tem um pouco de laranja no céu.',
     altText: 'Caminhões de faróis acesos sob um céu alaranjado e violeta.',
     width: 2252,
     height: 4000,
@@ -69,6 +79,8 @@ export const products = [
     slug: 'pouso',
     price: '44.90',
     title: 'Pouso',
+    description:
+      'Na ponta da haste, o pássaro se equilibra com a cauda comprida pendendo de um lado.',
     altText: 'Pássaro de cauda longa na ponta de uma haste contra o céu azul.',
     width: 2252,
     height: 4000,
@@ -79,6 +91,8 @@ export const products = [
     slug: 'espelho-de-ouro',
     price: '94.90',
     title: 'Espelho de ouro',
+    description:
+      'O barco ficou junto à margem, bem perto da faixa dourada que o sol desenhou na água.',
     altText: 'Barco junto à margem e o reflexo dourado do sol na água.',
     width: 2252,
     height: 4000,
@@ -89,6 +103,8 @@ export const products = [
     slug: 'chama-entre-espinhos',
     price: '69.90',
     title: 'Chama entre espinhos',
+    description:
+      'No meio dos galhos cheios de espinhos, o laranja das flores se destaca contra o azul do céu.',
     altText: 'Flores alaranjadas entre galhos espinhosos sob o céu azul.',
     width: 2252,
     height: 4000,
@@ -99,6 +115,8 @@ export const products = [
     slug: 'pequenos-sois',
     price: '34.90',
     title: 'Pequenos sóis',
+    description:
+      'De perto, dá pra ver os fios finos que saem do centro de cada flor e dão a ela esse formato redondo.',
     altText: 'Flores redondas de filamentos claros e botões verdes em um ramo.',
     width: 2252,
     height: 4000,
@@ -109,6 +127,8 @@ export const products = [
     slug: 'clareira',
     price: '54.90',
     title: 'Clareira',
+    description:
+      'Entre os troncos, a mata se abre um pouco. O chão da clareira está todo coberto de folhas secas.',
     altText: 'Troncos e galhos emolduram uma clareira de chão coberto por folhas secas.',
     width: 2252,
     height: 4000,
@@ -119,6 +139,7 @@ export const products = [
     slug: 'encontro',
     price: '74.90',
     title: 'Encontro',
+    description: 'Uma de cada lado, as duas aves dividem a borda do mesmo pote amarelo.',
     altText:
       'Duas aves de cabeça vermelha em lados opostos de um recipiente amarelo entre folhas verdes.',
     width: 2252,

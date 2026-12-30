@@ -1,6 +1,11 @@
 <template>
   <header class="header">
-    <a href="#inicio" class="header__brand" aria-label="Golden Photography">
+    <RouterLink
+      to="/#inicio"
+      aria-current-value="false"
+      class="header__brand"
+      aria-label="Golden Photography"
+    >
       <svg viewBox="0 0 52 52" aria-hidden="true">
         <circle cx="26" cy="26" r="24" />
         <path
@@ -8,10 +13,14 @@
         />
       </svg>
       <span>Golden<small>Photography</small></span>
-    </a>
+    </RouterLink>
     <nav class="header__nav" aria-label="Principal">
-      <a href="#inicio">Início</a>
-      <a href="#galeria">Galeria</a>
+      <RouterLink to="/#inicio" :aria-current-value="inGallery ? 'false' : 'location'"
+        >Início</RouterLink
+      >
+      <RouterLink to="/#galeria" :aria-current-value="inGallery ? 'location' : 'false'"
+        >Galeria</RouterLink
+      >
       <button type="button" @click="$emit('open-about')">Sobre o fotógrafo</button>
     </nav>
     <button type="button" class="header__cart" aria-haspopup="dialog" @click="cart.isOpen = true">
@@ -26,9 +35,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 
 const cart = useCartStore()
+const route = useRoute()
+const inGallery = computed(() => route.hash === '#galeria')
 defineEmits<{ 'open-about': [] }>()
 </script>
 

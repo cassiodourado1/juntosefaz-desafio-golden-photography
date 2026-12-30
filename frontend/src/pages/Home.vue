@@ -38,21 +38,38 @@
         <p v-if="!gallery.length" role="status">Nenhuma fotografia disponível.</p>
         <ul :key="selected" class="gallery__grid fade-in">
           <li v-for="item in gallery" :key="item.id">
-            <button
-              class="gallery__photo"
-              :aria-label="'Ampliar ' + item.title"
-              @click="enlarge(item)"
-            >
-              <img
-                :src="item.previewUrl"
-                :alt="item.altText"
-                loading="lazy"
-                :width="item.width"
-                :height="item.height"
-              />
-            </button>
+            <div class="gallery__frame">
+              <PhotoLink
+                class="gallery__photo"
+                :photo="item"
+                :collection="selected || item.collections[0]?.slug"
+                :aria-label="'Ver detalhes de ' + item.title"
+              >
+                <img
+                  :src="item.previewUrl"
+                  :alt="item.altText"
+                  loading="lazy"
+                  :width="item.width"
+                  :height="item.height"
+                />
+              </PhotoLink>
+              <button
+                class="gallery__zoom"
+                :aria-label="'Ampliar ' + item.title"
+                @click="enlarge(item)"
+              >
+                ↗
+              </button>
+            </div>
             <div class="gallery__caption">
-              <h3>{{ item.title }}</h3>
+              <h3>
+                <PhotoLink
+                  class="link"
+                  :photo="item"
+                  :collection="selected || item.collections[0]?.slug"
+                  >{{ item.title }}</PhotoLink
+                >
+              </h3>
               <CartButton :product="item" />
             </div>
           </li>
@@ -76,15 +93,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRoute } from 'vue-router'
+import { useGalleryStore } from '@/stores/gallery'
 import CartButton from '@/components/CartButton.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
+import PhotoLink from '@/components/home/PhotoLink.vue'
 import CollectionHero from '@/components/home/CollectionHero.vue'
 import { loadCatalog, type Product, type Collection } from '@/services/catalog'
 
 const products = ref<Product[]>([])
 const collections = ref<Collection[]>([])
-const selected = ref('')
+const { selected } = storeToRefs(useGalleryStore())
+const route = useRoute()
 const loading = ref(true)
 const failed = ref(false)
 const photo = ref<Product>()
@@ -105,8 +127,10 @@ async function refresh() {
   failed.value = false
   try {
     const catalog = await loadCatalog(controller.signal)
+    if (controller.signal.aborted) return
     products.value = catalog.products
     collections.value = catalog.collections
+    if (!catalog.collections.some((item) => item.slug === selected.value)) selected.value = ''
   } catch {
     failed.value = !controller.signal.aborted
   } finally {
@@ -119,7 +143,13 @@ function enlarge(item: Product) {
   preview.value?.showModal()
 }
 
-onMounted(refresh)
+onMounted(async () => {
+  await refresh()
+  await nextTick()
+  if (!controller.signal.aborted && route.hash === '#galeria') {
+    document.getElementById('galeria')?.scrollIntoView()
+  }
+})
 onUnmounted(() => controller.abort())
 </script>
 

@@ -1,0 +1,29 @@
+@reference '../main.css';
+
+.details {
+  @apply space-y-6 py-6 md:space-y-10 md:pt-8 md:pb-16;
+
+  &__content {
+    @apply grid grid-cols-1 items-center gap-7 md:grid-cols-[52%_1fr] md:gap-[6vw];
+  }
+
+  &__photo {
+    @apply max-h-[60dvh] w-full object-contain md:max-h-[72dvh];
+  }
+
+  &__info {
+    @apply flex min-w-0 flex-col gap-4 md:items-start md:gap-6;
+  }
+
+  &__title {
+    @apply font-display text-[clamp(2.75rem,5vw,6rem)] leading-none tracking-tight text-balance;
+  }
+
+  &__resolution {
+    @apply border-t border-divider pt-4 text-body;
+  }
+
+  &__price {
+    @apply text-2xl font-medium;
+  }
+}
