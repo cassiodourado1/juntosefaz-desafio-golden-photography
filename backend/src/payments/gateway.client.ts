@@ -1,4 +1,5 @@
 import { BadGatewayException, Injectable, ServiceUnavailableException } from '@nestjs/common'
+import { z } from 'zod'
 import { readGatewayEnvironment } from '../config/environment'
 
 @Injectable()
@@ -15,6 +16,30 @@ export class GatewayClient {
     ) {
       throw new BadGatewayException('Resposta inválida do ambiente de testes.')
     }
+  }
+
+  async createPix(reference: string, amount: number) {
+    const response = await this.request('/payments', {
+      reference,
+      amount,
+      currency: 'BRL',
+      method: 'pix',
+    })
+    const result = z
+      .object({
+        id: z.string().trim().min(1),
+        pix_code: z.string().trim().min(1),
+        simulated: z.literal(true),
+        environment: z.literal('staging'),
+        status: z.literal('pending'),
+        reference: z.literal(reference),
+        amount: z.literal(amount),
+        currency: z.literal('BRL'),
+        method: z.literal('pix'),
+      })
+      .safeParse(response)
+    if (!result.success) throw new BadGatewayException('Resposta inválida ao gerar o Pix.')
+    return { gatewayId: result.data.id, pixCode: result.data.pix_code }
   }
 
   private async request(path: string, body?: Record<string, unknown>): Promise<unknown> {

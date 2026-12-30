@@ -54,3 +54,27 @@ test('recusa resposta fora do ambiente simulado', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ simulated: false }))
   await assert.rejects(new GatewayClient().checkAuthentication(), BadGatewayException)
 })
+
+test('envia a referência e o valor do Pix e valida a resposta do sandbox', async (t) => {
+  const body = { reference: 'tentativa', amount: 0.01, currency: 'BRL', method: 'pix' }
+  const result = {
+    ...body,
+    id: 'payments_demo',
+    pix_code: 'codigo',
+    status: 'pending',
+    simulated: true,
+    environment: 'staging',
+  }
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(result))
+  const gateway = new GatewayClient()
+  assert.deepEqual(await gateway.createPix('tentativa', 0.01), {
+    gatewayId: result.id,
+    pixCode: result.pix_code,
+  })
+  const [target, options] = request.mock.calls[0].arguments
+  assert.equal(target, url + '/payments')
+  assert.equal(options?.method, 'POST')
+  assert.deepEqual(JSON.parse(String(options?.body)), body)
+  await assert.rejects(gateway.createPix('outra', 0.01), BadGatewayException)
+  await assert.rejects(gateway.createPix('tentativa', 0.02), BadGatewayException)
+})
