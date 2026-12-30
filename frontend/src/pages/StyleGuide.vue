@@ -91,10 +91,7 @@ async function copyColor(name: string) {
               :aria-label="'Copiar ' + name + ' ' + values[name]"
               @click="copyColor(name)"
             >
-              <span
-                class="swatch__sample"
-                :style="{ backgroundColor: 'var(--color-' + name + ')' }"
-              ></span>
+              <span class="swatch__sample" :class="'swatch__sample--' + name"></span>
               <strong class="swatch__name">{{ name }}</strong>
               <code class="swatch__value">{{ values[name] }}</code>
             </button>
@@ -115,10 +112,7 @@ async function copyColor(name: string) {
           <h2 class="heading heading--large">Espaçamento</h2>
           <div class="guide__row">
             <div v-for="step in [1, 2, 3, 4, 6, 8, 12, 16]" :key="step" class="guide__space">
-              <span
-                class="guide__measure"
-                :style="{ width: 'calc(var(--spacing) * ' + step + ')' }"
-              ></span>
+              <span class="guide__measure" :class="'guide__measure--' + step"></span>
               <code>{{ step }} ×</code>
             </div>
           </div>
@@ -195,71 +189,4 @@ async function copyColor(name: string) {
   </div>
 </template>
 
-<style scoped>
-@reference '../assets/styles/main.css';
-
-.guide {
-  @apply mx-auto w-[88%] max-w-[1500px] pb-16;
-}
-.guide__bar {
-  @apply flex flex-wrap items-center justify-between gap-3 border-b border-divider py-7;
-}
-.guide__brand {
-  @apply font-heading text-2xl tracking-tight;
-}
-.guide__brand em,
-.guide__accent {
-  @apply text-gold;
-}
-.guide__layout {
-  @apply grid gap-9 pt-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 lg:pt-16;
-}
-.guide__nav {
-  @apply flex flex-wrap gap-x-5 gap-y-1 self-start lg:sticky lg:top-8 lg:grid;
-}
-.guide__link {
-  @apply flex min-h-10 items-center gap-3 hover:text-gold lg:border-b lg:border-divider lg:py-4;
-}
-.guide__number {
-  @apply text-xs text-gold;
-}
-.guide__main {
-  @apply min-w-0;
-}
-.guide__section {
-  @apply mt-10 grid scroll-mt-6 gap-5 border-t border-divider pt-7 md:mt-14;
-}
-.guide__hint {
-  @apply leading-relaxed text-muted;
-}
-.guide__palette {
-  @apply grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4;
-}
-.swatch {
-  @apply grid cursor-pointer gap-1 text-left hover:text-gold;
-}
-.swatch__sample {
-  @apply mb-2 block aspect-[1.8] w-full border border-black/10;
-}
-.swatch__name {
-  @apply font-medium;
-}
-.swatch__value {
-  @apply text-xs text-muted;
-}
-.guide__specimen {
-  @apply grid gap-5 bg-white p-6 md:p-10;
-}
-.guide__row {
-  @apply flex flex-wrap items-center gap-4;
-}
-.guide__space {
-  @apply grid justify-items-center gap-2 text-xs;
-}
-.guide__measure {
-  @apply block h-8 bg-gold-accent;
-}
-.guide__fields {
-  @apply grid items-start gap-5 md:grid-cols-2;
-}
-</style>
+<style scoped lang="scss" src="@/assets/styles/pages/style-guide.scss"></style>

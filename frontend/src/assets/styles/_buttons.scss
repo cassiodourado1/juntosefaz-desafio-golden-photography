@@ -1,0 +1,21 @@
+@layer components {
+  .button {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-5 border border-transparent px-6 py-3 font-medium motion-safe:transition-colors;
+
+    &--primary {
+      @apply bg-ink text-white enabled:hover:bg-gold-hover;
+    }
+
+    &--outline {
+      @apply border-ink text-ink enabled:hover:bg-ink enabled:hover:text-white;
+    }
+
+    &--ghost {
+      @apply text-gold enabled:hover:underline underline-offset-4;
+    }
+
+    &:disabled {
+      @apply cursor-not-allowed bg-divider text-body;
+    }
+  }
+}

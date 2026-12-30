@@ -1,0 +1,16 @@
+@use 'typography';
+@use 'buttons';
+@use 'forms';
+@use 'feedback';
+
+@reference './main.css';
+
+@layer base {
+  body {
+    @apply bg-paper font-body text-sm text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-gold;
+  }
+}

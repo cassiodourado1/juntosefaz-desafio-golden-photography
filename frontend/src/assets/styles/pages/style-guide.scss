@@ -1,0 +1,100 @@
+@reference '../main.css';
+
+.guide {
+  @apply mx-auto w-[88%] max-w-[1500px] pb-16;
+
+  &__bar {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-divider py-7;
+  }
+
+  &__brand {
+    @apply font-heading text-2xl tracking-tight;
+  }
+
+  &__layout {
+    @apply grid gap-9 pt-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 lg:pt-16;
+  }
+
+  &__nav {
+    @apply flex flex-wrap gap-x-5 gap-y-1 self-start lg:sticky lg:top-8 lg:grid;
+  }
+
+  &__link {
+    @apply flex min-h-10 items-center gap-3 hover:text-gold lg:border-b lg:border-divider lg:py-4;
+  }
+
+  &__number {
+    @apply text-xs text-gold;
+  }
+
+  &__main {
+    @apply min-w-0;
+  }
+
+  &__section {
+    @apply mt-10 grid scroll-mt-6 gap-5 border-t border-divider pt-7 md:mt-14;
+  }
+
+  &__hint {
+    @apply leading-relaxed text-muted;
+  }
+
+  &__palette {
+    @apply grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4;
+  }
+
+  &__specimen {
+    @apply grid gap-5 bg-white p-6 md:p-10;
+  }
+
+  &__row {
+    @apply flex flex-wrap items-center gap-4;
+  }
+
+  &__space {
+    @apply grid justify-items-center gap-2 text-xs;
+  }
+
+  &__measure {
+    @apply block h-8 bg-gold-accent;
+
+    @each $step in 1, 2, 3, 4, 6, 8, 12, 16 {
+      &--#{$step} {
+        @apply w-#{$step};
+      }
+    }
+  }
+
+  &__fields {
+    @apply grid items-start gap-5 md:grid-cols-2;
+  }
+
+  &__brand em,
+  &__accent {
+    @apply text-gold;
+  }
+}
+
+.swatch {
+  @apply grid cursor-pointer gap-1 text-left hover:text-gold;
+
+  &__sample {
+    @apply mb-2 block aspect-[1.8] w-full border border-black/10;
+
+    @each $color in 'ink', 'gold', 'gold-hover', 'gold-logo', 'gold-accent', 'paper', 'body',
+      'muted', 'divider', 'control-border', 'badge', 'backdrop'
+    {
+      &--#{$color} {
+        @apply bg-#{$color};
+      }
+    }
+  }
+
+  &__name {
+    @apply font-medium;
+  }
+
+  &__value {
+    @apply text-xs text-muted;
+  }
+}
