@@ -6,7 +6,8 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     if (to.hash === '#galeria' || to.hash === '#inicio') return { el: to.hash }
-    if (to.name === 'details' && to.path !== from.path) return { top: 0 }
+    if (to.path !== from.path && (to.name === 'details' || to.name === 'checkout'))
+      return { top: 0 }
   },
   routes: [
     { path: '/', name: 'home', component: Home },
@@ -15,6 +16,11 @@ const router = createRouter({
       name: 'details',
       component: () => import('@/pages/Details.vue'),
       props: true,
+    },
+    {
+      path: '/checkout',
+      name: 'checkout',
+      component: () => import('@/pages/Checkout.vue'),
     },
     {
       path: '/style-guide',

@@ -19,7 +19,18 @@
         </button>
       </li>
     </ul>
-    <form method="dialog">
+    <p v-if="cart.items.length" class="cart__total" aria-live="polite">
+      Total <strong>{{ currency.format(cart.total) }}</strong>
+    </p>
+    <form method="dialog" class="cart__actions">
+      <button
+        v-if="cart.items.length && route.name !== 'checkout'"
+        type="button"
+        class="button button--primary"
+        @click="checkout"
+      >
+        Finalizar compra
+      </button>
       <button class="button button--outline" autofocus>Continuar explorando</button>
     </form>
   </dialog>
@@ -27,11 +38,21 @@
 
 <script setup lang="ts">
 import { ref, watchEffect } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { currency } from '@/utils/currency'
 
 const cart = useCartStore()
 const dialog = ref<HTMLDialogElement>()
+const route = useRoute()
+const router = useRouter()
+
+function checkout() {
+  cart.isOpen = false
+  dialog.value?.close()
+  void router.push({ name: 'checkout' })
+}
+
 watchEffect(
   () => {
     if (cart.isOpen) dialog.value?.showModal()
