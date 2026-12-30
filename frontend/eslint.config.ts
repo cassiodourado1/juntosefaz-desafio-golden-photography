@@ -35,9 +35,13 @@ export default defineConfigWithVueTs(
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   {
-    files: ['src/pages/**/*.vue'],
+    files: ['src/pages/**/*.vue', 'src/components/Header.vue', 'src/components/Footer.vue'],
     rules: { 'vue/multi-word-component-names': 'off' },
   },
 
   skipFormatting,
+  {
+    files: ['src/**/*.vue'],
+    rules: { 'vue/block-order': ['error', { order: ['template', 'script', 'style'] }] },
+  },
 )

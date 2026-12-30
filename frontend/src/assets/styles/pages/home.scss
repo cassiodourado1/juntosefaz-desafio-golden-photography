@@ -1,0 +1,71 @@
+@reference '../main.css';
+
+.gallery {
+  @apply border-t border-divider py-10 md:pt-12 md:pb-20;
+
+  &__header {
+    @apply mb-6 font-heading text-[clamp(40px,4.2vw,72px)] leading-tight tracking-tight;
+
+    span {
+      @apply font-body text-xs tracking-normal text-muted;
+    }
+  }
+
+  &__filters {
+    @apply mb-8 grid grid-cols-2 gap-x-2 gap-y-1 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2;
+
+    button {
+      @apply min-h-11 cursor-pointer border-b border-transparent py-2 hover:text-gold aria-pressed:border-gold aria-pressed:text-gold;
+    }
+  }
+
+  &__grid {
+    @apply grid grid-cols-1 gap-9 md:grid-cols-2 md:gap-[3vw];
+  }
+
+  &__photo {
+    @apply block w-full cursor-zoom-in text-left hover:text-gold;
+
+    img {
+      @apply aspect-[.85] h-auto w-full object-cover;
+    }
+  }
+
+  &__caption {
+    @apply mt-4 flex-wrap text-sm max-sm:flex-col;
+
+    button {
+      @apply max-sm:w-full;
+    }
+
+    h3 {
+      @apply font-heading text-xl md:text-2xl;
+    }
+  }
+}
+
+.gallery__header,
+.gallery__caption,
+.preview__header {
+  @apply flex items-center justify-between gap-3;
+}
+
+.preview {
+  @apply m-auto max-h-[94dvh] max-w-[94vw] overflow-y-auto bg-paper p-4 text-ink backdrop:bg-backdrop;
+
+  &__buy {
+    @apply mt-4 w-full px-3;
+  }
+
+  &__header {
+    @apply mb-2;
+
+    button {
+      @apply max-sm:px-2;
+    }
+  }
+
+  img {
+    @apply mx-auto max-h-[min(60dvh,94dvh_-_168px)] object-contain;
+  }
+}

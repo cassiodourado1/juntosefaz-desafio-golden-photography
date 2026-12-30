@@ -20,7 +20,6 @@ async function seed() {
         where: { slug: product.slug },
         create: {
           ...product,
-          price: '49.90',
           previewUrl: `/images/catalog/${product.slug}.webp`,
           originalKey: `originals/${product.slug}.jpg`,
           collections: { connect: links },

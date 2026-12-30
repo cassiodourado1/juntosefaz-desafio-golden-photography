@@ -5,13 +5,14 @@
 
   .heading {
     @apply font-heading font-normal leading-tight tracking-tight;
-  }
 
-  .heading--large {
-    @apply text-3xl md:text-4xl;
-  }
-  .heading--small {
-    @apply text-2xl;
+    &--large {
+      @apply text-3xl md:text-4xl;
+    }
+
+    &--small {
+      @apply text-2xl;
+    }
   }
 
   .eyebrow {
