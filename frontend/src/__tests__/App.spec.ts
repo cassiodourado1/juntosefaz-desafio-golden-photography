@@ -195,6 +195,8 @@ describe('Home', () => {
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('checkout'))
     await flushPromises()
     expect(wrapper.get('main').text()).toContain('Palma em flor')
+    expect(wrapper.find('main input[name="customerName"]').exists()).toBe(true)
+    expect(wrapper.find('main input[name="customerEmail"]').exists()).toBe(true)
     expect(wrapper.get('.checkout__total').text()).toContain('59,90')
     expect(wrapper.find('.cart .button--primary').exists()).toBe(false)
   })
