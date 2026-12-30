@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import App from '../App.vue'
 import router from '../router'
 
@@ -20,7 +21,7 @@ const photo = {
 async function openHome() {
   await router.push('/')
   await router.isReady()
-  const wrapper = mount(App, { global: { plugins: [router] } })
+  const wrapper = mount(App, { global: { plugins: [createPinia(), router] } })
   await flushPromises()
   return wrapper
 }

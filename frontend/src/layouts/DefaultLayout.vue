@@ -3,6 +3,7 @@
     <a class="layout__skip" href="#conteudo">Pular para o conteúdo</a>
     <Header @open-about="about?.showModal()" />
     <main id="conteudo" tabindex="-1"><slot /></main>
+    <CartDialog />
     <Footer @open-about="about?.showModal()" />
     <dialog ref="about" class="layout__about" aria-labelledby="autor">
       <h2 id="autor" class="heading heading--large">Cassio Dourado</h2>
@@ -20,6 +21,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import CartDialog from '@/components/CartDialog.vue'
 import Header from '@/components/Header.vue'
 import Footer from '@/components/Footer.vue'
 

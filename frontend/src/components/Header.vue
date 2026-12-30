@@ -14,18 +14,21 @@
       <a href="#galeria">Galeria</a>
       <button type="button" @click="$emit('open-about')">Sobre o fotógrafo</button>
     </nav>
-    <span class="header__cart" aria-label="Carrinho vazio" role="img">
+    <button type="button" class="header__cart" aria-haspopup="dialog" @click="cart.isOpen = true">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2 3h3l3 13h11l3-9H6" />
         <circle cx="9" cy="20" r="1.3" />
         <circle cx="18" cy="20" r="1.3" />
       </svg>
-      Carrinho <span>0</span>
-    </span>
+      Carrinho <span aria-live="polite">{{ cart.items.length }}</span>
+    </button>
   </header>
 </template>
 
 <script setup lang="ts">
+import { useCartStore } from '@/stores/cart'
+
+const cart = useCartStore()
 defineEmits<{ 'open-about': [] }>()
 </script>
 
