@@ -1,0 +1,99 @@
+@reference '../../main.css';
+
+.hero {
+  @apply relative grid items-center gap-y-7 pt-8 pb-28 md:grid-cols-[46%_54%] md:pt-[4vw] md:pb-[6vw] lg:grid-cols-[40%_40%_20%];
+
+  &__label {
+    @apply flex items-center gap-3 text-[10px] before:h-px before:w-10 before:bg-gold-accent lg:text-[11px];
+  }
+
+  &__title {
+    @apply my-5 font-display text-[13vw] leading-[.94] tracking-[-.058em] md:my-8 md:text-[min(8.4vw,146px)];
+
+    em {
+      @apply text-gold md:block;
+    }
+  }
+
+  &__intro {
+    @apply max-w-[355px] leading-relaxed text-body md:w-[82%] md:text-[clamp(15px,1.18vw,19px)];
+  }
+
+  &__action {
+    @apply mt-5 gap-8 hover:bg-gold-hover md:mt-8;
+
+    span {
+      @apply text-xl;
+    }
+  }
+
+  &__controls {
+    @apply absolute bottom-9 flex items-center gap-3 md:static md:mt-[min(5vw,88px)];
+  }
+
+  &__circle {
+    @apply grid size-11 cursor-pointer place-items-center rounded-full border border-control-border text-2xl hover:border-gold hover:text-gold;
+  }
+
+  &__counter {
+    @apply ml-2 flex items-center gap-3 text-xs tracking-wider;
+
+    progress {
+      @apply h-px w-16 appearance-none border-none bg-divider;
+
+      &::-webkit-progress-bar {
+        @apply bg-divider;
+      }
+
+      &::-webkit-progress-value {
+        @apply bg-gold;
+      }
+
+      &::-moz-progress-bar {
+        @apply bg-gold;
+      }
+    }
+  }
+
+  &__frame {
+    @apply grid overflow-hidden;
+
+    img {
+      @apply col-start-1 row-start-1;
+    }
+  }
+
+  &__photo {
+    @apply relative block w-full cursor-zoom-in;
+
+    img {
+      @apply aspect-[.81] w-full object-cover;
+    }
+
+    .hero__circle {
+      @apply absolute right-4 bottom-4 border-none bg-paper;
+    }
+  }
+
+  &__figure {
+    figcaption {
+      @apply mt-3 font-heading text-[17px] italic;
+    }
+  }
+
+  &__next {
+    @apply mt-[13%] hidden cursor-pointer pl-[12%] hover:text-gold lg:block;
+
+    img {
+      @apply aspect-[.52] w-full object-cover;
+    }
+
+    &-label {
+      @apply mt-3 flex items-center justify-between text-[10px] tracking-[.17em] uppercase;
+    }
+
+    b {
+      @apply text-xl font-normal;
+    }
+  }
+}
