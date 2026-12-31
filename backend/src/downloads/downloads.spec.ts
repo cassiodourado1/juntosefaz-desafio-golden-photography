@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { after, before, test } from 'node:test'
+import { after, before, beforeEach, test } from 'node:test'
 import { INestApplication, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { PrismaService } from '../database/prisma.service'
@@ -16,6 +16,8 @@ const orderId = randomUUID()
 const productId = randomUUID()
 const token = randomBytes(32).toString('hex')
 const headers = { Authorization: 'Bearer ' + token }
+const fileName = `teste-${randomUUID()}.jpg`
+const originalKey = 'originals/' + fileName
 const order = {
   status: 'PENDING',
   items: [
@@ -23,7 +25,7 @@ const order = {
       product: {
         id: productId,
         title: 'Branco sobre azul',
-        originalKey: 'originals/teste-download.jpg',
+        originalKey,
       },
     },
   ],
@@ -53,7 +55,7 @@ const database = {
 })
 class TestModule {}
 
-const original = resolve(__dirname, '../../storage/originals/teste-download.jpg')
+const original = resolve(__dirname, '../../storage', originalKey)
 let app: INestApplication
 let url: string
 before(async () => {
@@ -69,6 +71,11 @@ after(async () => {
   await rm(original, { force: true })
 })
 
+beforeEach(() => {
+  order.status = 'PAID'
+  order.items[0].product.originalKey = originalKey
+})
+
 test('exige a chave do pedido para listar ou baixar', async () => {
   for (const authorization of ['', 'Bearer ' + '0'.repeat(64)]) {
     const invalid = { Authorization: authorization }
@@ -78,22 +85,22 @@ test('exige a chave do pedido para listar ou baixar', async () => {
 })
 
 test('nega o download enquanto o pagamento não é confirmado', async () => {
+  order.status = 'PENDING'
   assert.equal((await fetch(url, { headers })).status, 403)
   assert.equal((await fetch(url + '/' + productId, { headers })).status, 403)
 })
 
 test('lista e baixa o original depois do pagamento confirmado', async () => {
-  order.status = 'PAID'
   const list = await fetch(url, { headers })
   assert.equal(list.status, 200)
   assert.deepEqual(await list.json(), [
-    { productId, title: 'Branco sobre azul', fileName: 'teste-download.jpg' },
+    { productId, title: 'Branco sobre azul', fileName },
   ])
 
   const download = await fetch(url + '/' + productId, { headers })
   assert.equal(download.status, 200)
   assert.equal(download.headers.get('content-type'), 'image/jpeg')
-  assert.match(download.headers.get('content-disposition') ?? '', /teste-download\.jpg/)
+  assert.equal(download.headers.get('content-disposition'), `attachment; filename="${fileName}"`)
   assert.equal(await download.text(), 'arquivo-original')
 
   const other = await fetch(url + '/' + randomUUID(), { headers })
@@ -106,4 +113,23 @@ test('arquivo ausente retorna indisponível sem expor o caminho', async () => {
   const download = await fetch(url + '/' + productId, { headers })
   assert.equal(download.status, 404)
   assert.ok(!(await download.text()).includes('storage'))
+})
+
+test('recusa chaves fora do padrão dos originais na lista e no download', async () => {
+  for (const key of ['outra/' + fileName, 'originals/../' + originalKey, 'originals/foto.txt']) {
+    order.items[0].product.originalKey = key
+    assert.equal((await fetch(url, { headers })).status, 404)
+    assert.equal((await fetch(url + '/' + productId, { headers })).status, 404)
+  }
+})
+
+test('não segue links simbólicos no download', async (t) => {
+  const key = 'originals/' + randomUUID() + '.jpg'
+  const link = resolve(__dirname, '../../storage', key)
+  await symlink(original, link)
+  t.after(() => rm(link, { force: true }))
+  order.items[0].product.originalKey = key
+  const response = await fetch(url + '/' + productId, { headers })
+  assert.equal(response.status, 404)
+  assert.ok(!(await response.text()).includes('storage'))
 })
