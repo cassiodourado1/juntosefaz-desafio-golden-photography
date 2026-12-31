@@ -38,6 +38,7 @@ export interface Payment {
   id: string
   status: (typeof statuses)[number]
   pixCode: string | null
+  canSimulate: boolean
 }
 
 export async function requestPix(order: PaymentOrder, signal: AbortSignal): Promise<Payment> {
@@ -54,7 +55,25 @@ export async function requestPix(order: PaymentOrder, signal: AbortSignal): Prom
   if (response.status === 409)
     throw new PixError('Não foi possível gerar o Pix para este pedido agora.')
   if (!response.ok) throw new PixError('Não foi possível consultar o Pix. Tente novamente.')
-  const data = await response.json()
+  return parsePayment(await response.json(), order)
+}
+
+export async function simulateApproval(order: PaymentOrder, signal: AbortSignal) {
+  if (!order.paymentId) throw new PixError('Pix indisponível.')
+  const path = encodeURIComponent(order.paymentId) + '/simulate-approval'
+  const response = await fetch(`${api}/orders/${encodeURIComponent(order.id)}/payments/${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${order.accessToken}` },
+    signal,
+  })
+  if (!response.ok) throw new PixError('Não foi possível simular o pagamento. Tente novamente.')
+  const result = parsePayment(await response.json(), order)
+  if (result.status !== 'APPROVED') throw new PixError('O pagamento não foi confirmado.')
+  return result
+}
+
+function parsePayment(data: Payment & { amount: string }, order: PaymentOrder): Payment {
+  const { paymentId, resume } = order
   if (
     typeof data?.id !== 'string' ||
     !data.id ||
@@ -66,6 +85,7 @@ export async function requestPix(order: PaymentOrder, signal: AbortSignal): Prom
     throw new PixError('Não foi possível conferir os dados do Pix.')
   return {
     id: data.id,
+    canSimulate: data.canSimulate === true,
     status: data.status,
     pixCode: data.status === 'PENDING' ? data.pixCode : null,
   }

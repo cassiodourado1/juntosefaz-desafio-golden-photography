@@ -1,6 +1,6 @@
-import { createReadStream } from 'node:fs'
-import { access } from 'node:fs/promises'
-import { basename, resolve, sep } from 'node:path'
+import { constants } from 'node:fs'
+import { open, type FileHandle } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../database/prisma.service'
 
@@ -13,7 +13,7 @@ export class DownloadsService {
     return order.items.map(({ product }) => ({
       productId: product.id,
       title: product.title,
-      fileName: basename(product.originalKey),
+      fileName: this.originalName(product.originalKey),
     }))
   }
 
@@ -22,15 +22,23 @@ export class DownloadsService {
     const item = order.items.find(({ product }) => product.id === productId)
     if (!item) throw new NotFoundException('Fotografia não encontrada neste pedido.')
 
-    const storage = resolve(__dirname, '../../storage')
-    const path = resolve(storage, item.product.originalKey)
-    if (!path.startsWith(storage + sep)) throw new NotFoundException('Arquivo indisponível.')
+    const fileName = this.originalName(item.product.originalKey)
+    const path = resolve(__dirname, '../../storage/originals', fileName)
+    let file: FileHandle | undefined
     try {
-      await access(path)
+      file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+      if (!(await file.stat()).isFile()) throw new Error()
+      return { stream: file.createReadStream(), fileName }
     } catch {
+      await file?.close()
       throw new NotFoundException('Arquivo indisponível.')
     }
-    return { stream: createReadStream(path), fileName: basename(path) }
+  }
+
+  private originalName(key: string) {
+    const name = /^originals\/([a-z0-9-]+\.jpg)$/.exec(key)?.[1]
+    if (!name) throw new NotFoundException('Arquivo indisponível.')
+    return name
   }
 
   private async paidOrder(orderId: string) {

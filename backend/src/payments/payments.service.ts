@@ -89,6 +89,17 @@ export class PaymentsService {
     }
   }
 
+  async simulateApproval(orderId: string, paymentId: string) {
+    const payment = await this.prisma.payment.findFirst({
+      where: { id: paymentId, orderId, status: 'PENDING', order: { status: 'PENDING' } },
+      select: { gatewayId: true },
+    })
+    if (!payment?.gatewayId) throw new ConflictException('Pix indisponível para simulação.')
+    const status = await this.gateway.simulate(payment.gatewayId, 'approve')
+    await this.applyGatewayStatus(payment.gatewayId, status)
+    return this.find(orderId, paymentId)
+  }
+
   // Chamado pelo backend após validar o resultado da tentativa no gateway.
   async applyGatewayStatus(gatewayId: string, status: Exclude<PaymentStatus, 'PENDING'>) {
     return this.prisma.$transaction(async (tx) => {

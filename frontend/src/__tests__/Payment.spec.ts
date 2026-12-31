@@ -197,3 +197,52 @@ it('troca a lista ao navegar entre dois pedidos aprovados', async () => {
   await vi.waitFor(() => expect(page.text()).toContain('Caatinga'))
   expect(page.text()).not.toContain('Sertão')
 })
+
+it('retoma o Pix pendente, permite repetir a simulação e só libera o arquivo após aprovação', async () => {
+  vi.useFakeTimers()
+  const orderId = 'pedido-simulacao'
+  const pix = {
+    id: 'pix-atual',
+    amount: '0.15',
+    status: 'PENDING',
+    pixCode: 'teste',
+    canSimulate: true,
+  }
+  sessionStorage.setItem(
+    'golden:payment:' + orderId,
+    JSON.stringify({
+      id: orderId,
+      paymentId: pix.id,
+      accessToken: 'teste',
+      total: pix.amount,
+      photos: [],
+    }),
+  )
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(pix))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ ...pix, status: 'APPROVED', pixCode: null }))
+    .mockResolvedValueOnce(
+      Response.json([{ productId: 'foto', title: 'Caatinga', fileName: 'foto.jpg' }]),
+    )
+  vi.stubGlobal('fetch', request)
+  const page = mount(Payment, { props: { orderId }, global: { plugins: [createPinia(), router] } })
+  await vi.advanceTimersByTimeAsync(0)
+  const button = page.get('.payment__actions .button--primary')
+  expect(button.text()).toBe('Simular pagamento')
+  await button.trigger('click')
+  await vi.advanceTimersByTimeAsync(0)
+  expect(page.get('[role="alert"]').text()).toContain('Tente novamente')
+  expect(page.find('.downloads').exists()).toBe(false)
+  await button.trigger('click')
+  await vi.advanceTimersByTimeAsync(10000)
+  expect(request.mock.calls[2]?.[0]).toMatch(/pix-atual\/simulate-approval$/)
+  expect(request.mock.calls[2]?.[1]).toMatchObject({
+    method: 'POST',
+    headers: { Authorization: 'Bearer teste' },
+  })
+  expect(request).toHaveBeenCalledTimes(4)
+  expect(page.get('.downloads').text()).toContain('Baixar fotografia')
+  expect(page.find('.payment__qr').exists()).toBe(false)
+})
