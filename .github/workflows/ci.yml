@@ -68,6 +68,7 @@ jobs:
       - run: yarn install --immutable
       - run: yarn workspace frontend exec oxlint .
       - run: yarn workspace frontend exec eslint .
+      - run: yarn workspace frontend exec tsc --noEmit -p e2e/tsconfig.json
       - run: yarn workspace frontend build
       - run: yarn workspace frontend test:unit --run
       - run: yarn workspace frontend exec playwright install --with-deps chromium
