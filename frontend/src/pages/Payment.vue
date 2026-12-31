@@ -41,7 +41,22 @@
           />
           <div class="payment__actions">
             <p class="eyebrow">Ambiente de testes</p>
-            <p class="copy">Este Pix é uma simulação. Nenhum valor será cobrado.</p>
+            <p v-if="payment?.canSimulate" class="copy">
+              Para liberar o download, simule o pagamento aqui. Nenhum valor será cobrado.
+            </p>
+            <p v-else class="copy">Este Pix é uma simulação. Nenhum valor será cobrado.</p>
+            <button
+              v-if="payment?.canSimulate"
+              type="button"
+              class="button button--primary"
+              :disabled="simulating"
+              @click="simulate"
+            >
+              {{ simulating ? 'Confirmando pagamento…' : 'Simular pagamento' }}
+            </button>
+            <p v-if="simulationError" class="alert alert--error" role="alert">
+              {{ simulationError }}
+            </p>
             <label class="field">
               <span class="field__label">Pix copia e cola</span>
               <input
@@ -52,7 +67,7 @@
                 @focus="code?.select()"
               />
             </label>
-            <button type="button" class="button button--primary" @click="copyPix">
+            <button type="button" class="button button--outline" @click="copyPix">
               Copiar código Pix
             </button>
             <p
@@ -88,7 +103,7 @@ import { currency } from '@/utils/currency'
 
 const props = defineProps<{ orderId: string }>()
 const order = computed(() => getPaymentOrder(props.orderId))
-const { payment, error, loading, retry } = usePix(order)
+const { payment, error, loading, retry, simulate, simulating, simulationError } = usePix(order)
 const states = {
   PENDING: {
     label: 'Pendente',

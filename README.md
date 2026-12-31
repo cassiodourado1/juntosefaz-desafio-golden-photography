@@ -25,103 +25,218 @@ de software e a fotografia.
 - [Descrição da vaga](https://www.juntosefaz.com.br/vagapleno)
 - [Enunciado do desafio técnico](https://www.juntosefaz.com.br/testevagapleno)
 
-## Backend
+## Como organizei o projeto
 
-Para o backend, optei por utilizar o NestJS com TypeScript e o Prisma
-para fazer a comunicação com o PostgreSQL. Como vou trabalhar com
-fotografias, pedidos e pagamentos, faz sentido usar um banco relacional
-para manter o vínculo entre esses dados.
+Separei o frontend e o backend em dois workspaces do Yarn. Os dois usam TypeScript.
 
-Para facilitar a vida de quem for rodar o projeto, configurei o PostgreSQL
-com Docker Compose. Assim, você consegue subir o banco sem precisar
-instalar o PostgreSQL na sua máquina.
+- **Frontend** — usei Vue 3 com Vite, Vue Router para a navegação e Pinia para manter o carrinho entre as páginas. Organizei os estilos em arquivos SCSS por página e componente, com Tailwind CSS 4, BEM e `@apply`.
+- **Backend** — usei NestJS e Prisma com PostgreSQL. Separei a API em módulos de catálogo, pedidos, pagamentos e downloads. O frontend envia os IDs das fotos e a API consulta os preços no banco. Guardo o valor de cada foto no pedido para que uma mudança no catálogo não altere uma compra já iniciada.
 
-### Como rodar o backend
+## Como rodar localmente
 
-Utilizei o Node.js 22.22 e o Yarn 4.19. Com o Docker em execução,
-rode os comandos abaixo na raiz do projeto.
+Usei Node.js 22.22.0, Yarn 4.19.0 e Docker Compose com PostgreSQL 16.
+Com o Docker em execução, rode os comandos abaixo na raiz do projeto.
 
 ```bash
-yarn install
+corepack enable
+yarn install --immutable
 cp -n backend/.env.example backend/.env
+cp -n frontend/.env.example frontend/.env
 docker compose up -d --wait postgres
 yarn workspace backend exec prisma migrate deploy
 yarn workspace backend db:seed
+```
+
+O seed cadastra 12 fotografias e 3 coleções. Pode rodar novamente sem duplicar
+os registros ou alterar os preços cadastrados. Para parar o banco sem apagar
+os dados, use `docker compose down`.
+
+### Variáveis de ambiente
+
+Para testar o Pix, acesse o [gateway da Juntos Se Faz](https://www.juntosefaz.com.br/gateway),
+copie o token de staging em **Credenciais API** e preencha os dois campos
+`GATEWAY_API_*` no `backend/.env` antes de iniciar a API.
+
+| Arquivo | Variável | Para que serve |
+| --- | --- | --- |
+| `backend/.env` | `PORT` | Porta da API. Usei `3000`. |
+| `backend/.env` | `FRONTEND_URL` | Origem permitida pelo backend. Usei `http://localhost:5173`. |
+| `backend/.env` | `DATABASE_URL` | Conexão com o PostgreSQL do Compose na porta `5434`. O exemplo já vem configurado para uso local. |
+| `backend/.env` | `GATEWAY_API_URL` | Endereço da API de staging. Preencha com `https://www.juntosefaz.com.br/gateway/api/v1`. |
+| `backend/.env` | `GATEWAY_API_TOKEN` | Token privado de staging. Fica apenas no backend. |
+| `backend/.env` | `PIX_SIMULATION_ENABLED` | Use `true` para habilitar a simulação pela tela em localhost, fora de produção. |
+| `frontend/.env` | `VITE_API_URL` | Endereço da API da loja. Se ficar vazio, o frontend usa `http://localhost:3000/api`. |
+
+Se mudar a porta do Vite, ajuste `FRONTEND_URL`. Se mudar a porta da API, ajuste
+`VITE_API_URL`. Reinicie os serviços depois de alterar os arquivos.
+
+### Backend
+
+Inicie a API no primeiro terminal.
+
+```bash
 yarn workspace backend dev
 ```
 
-Só é preciso copiar o arquivo `.env.example` na primeira execução.
-O banco fica disponível em `127.0.0.1:5434` e as credenciais do Compose
-são apenas para uso local. Se o Vite estiver rodando em outra porta,
-ajuste a variável `FRONTEND_URL` no arquivo `backend/.env`.
+Abra o [health check](http://localhost:3000/api/health). A API consulta o banco
+e retorna `{"status":"ok"}` se a conexão estiver funcionando.
 
-### Catálogo de fotografias
+### Frontend
 
-Para popular o banco com minhas fotografias e coleções, criei um seed
-que identifica os registros pelo slug. Você pode rodar
-`yarn workspace backend db:seed` novamente sem duplicar as fotos
-ou alterar os preços já cadastrados. Os valores são ilustrativos.
-
-Deixei apenas as prévias em WebP na pasta `frontend/public/images/catalog`.
-Os originais ficam em `backend/storage/originals/<slug>.jpg` no ambiente
-local e estão fora do Git. Para visualizar o catálogo, bastam as prévias.
-
-Para testar o catálogo, usei estas rotas no [Swagger](http://localhost:3000/docs).
-
-- [GET /api/products](http://localhost:3000/api/products) lista as fotografias ativas com os destaques primeiro.
-- [GET /api/products/branco-sobre-azul](http://localhost:3000/api/products/branco-sobre-azul) busca uma fotografia pelo slug. Se ela estiver inativa ou não existir, a API retorna 404.
-- [GET /api/collections](http://localhost:3000/api/collections) lista as coleções ativas em ordem alfabética.
-
-O campo `price` traz o valor em reais como texto, por exemplo `"49.90"`.
-O caminho em `previewUrl` é relativo ao endereço do frontend.
-
-### Como verificar se está tudo funcionando
-
-Criei o endpoint [`/api/health`](http://localhost:3000/api/health)
-para verificar se a API consegue se comunicar com o banco. Ele executa
-um `SELECT 1` e, se a consulta funcionar, retorna HTTP 200 com
-`{"status":"ok"}`. Se o banco estiver indisponível, retorna HTTP 503.
-
-Também configurei o [Swagger](http://localhost:3000/docs) para que você
-possa consultar e testar os endpoints direto pelo navegador. A especificação
-[OpenAPI](http://localhost:3000/docs-json) também está disponível em JSON.
-
-### Como testar o Pix
-
-Usei o [gateway de testes da Juntos Se Faz](https://www.juntosefaz.com.br/gateway/docs).
-No `backend/.env`, preencha `GATEWAY_API_URL` com
-`https://www.juntosefaz.com.br/gateway/api/v1` e `GATEWAY_API_TOKEN` com o token de staging.
-
-Adicione uma fotografia ao carrinho e confirme o pedido com dados fictícios.
-O QR Code é de teste e não gera cobrança. Com a página aberta, copie o ID
-que aparece depois de `/pagamento/` e substitua `ID_DO_PEDIDO` no comando abaixo.
+Inicie o Vite em outro terminal, também na raiz do projeto.
 
 ```bash
-yarn workspace backend pix:simulate ID_DO_PEDIDO approve
+yarn workspace frontend dev
 ```
 
-Para testar recusa, cancelamento ou expiração, troque `approve` por
-`decline`, `cancel` ou `expire`. Cada comando atua no Pix pendente do pedido.
-Se quiser testar vários resultados no mesmo pedido, gere um novo Pix a cada
-tentativa e deixe a aprovação por último.
+Acesse a [loja](http://localhost:5173/) ou o [guia de estilos](http://localhost:5173/style-guide).
 
-Como o gateway não guarda as transações, salvo o resultado no PostgreSQL.
-Enquanto o Pix estiver pendente, a página consulta a API a cada cinco segundos.
+## Como testar a compra e o download
 
-### Testes e build
+### Preparar os arquivos de teste
 
-Para validar o schema do Prisma, rodar os testes unitários e gerar o build,
-execute os comandos abaixo na raiz do projeto.
+Deixei as prévias em WebP no repositório. Os originais em alta resolução
+ficam em `backend/storage/originals/<slug>.jpg` e estão fora do Git.
+Se você acabou de clonar o projeto, o catálogo e o Pix funcionam, mas o
+download precisa de um JPG para cada foto escolhida.
+
+Para testar com uma foto, salve um JPG em
+`backend/storage/originals/branco-sobre-azul.jpg` e escolha **Florada da Caatinga**.
+Para testar com o catálogo inteiro, dá para gerar cópias em JPEG a partir
+das prévias. O comando abaixo usa FFmpeg e pode ser executado em Bash ou Zsh.
+
+```bash
+mkdir -p backend/storage/originals
+for foto in frontend/public/images/catalog/*.webp; do
+  nome=${foto##*/}
+  destino="backend/storage/originals/${nome%.webp}.jpg"
+  if [ ! -e "$destino" ]; then
+    ffmpeg -loglevel error -n -i "$foto" -frames:v 1 "$destino"
+  fi
+done
+```
+
+Esse comando preserva os arquivos existentes. As cópias têm a resolução das prévias.
+
+### Pagar pelo navegador
+
+1. Escolha uma fotografia, adicione ao carrinho e clique em **Finalizar compra**.
+2. Informe um nome e um e-mail fictícios e clique em **Confirmar pedido**.
+3. Na tela do Pix, clique em **Simular pagamento**. Não precisa copiar o código nem abrir o aplicativo do banco. Não há cobrança.
+4. Quando aparecer **Pagamento confirmado**, clique em **Baixar fotografia**.
+
+Usei o [gateway de staging da Juntos Se Faz](https://www.juntosefaz.com.br/gateway/docs).
+A API da loja envia o pedido de aprovação ao gateway e confere a resposta antes
+de marcar o pedido como pago. Como o gateway não guarda as transações, salvo
+cada tentativa no PostgreSQL. Enquanto o Pix está pendente, a tela consulta
+a API da loja a cada cinco segundos.
+
+A chave de acesso ao pedido fica no `sessionStorage`. Para retomar um Pix pendente,
+atualize a mesma aba. A API confere a chave, o pagamento e se a foto faz parte
+do pedido antes de liberar o arquivo.
+
+### Outros cenários pelo terminal
+
+Para testar recusa, cancelamento ou expiração, deixe o Pix pendente e copie
+o ID que aparece depois de `/pagamento/`. Substitua `ID_DO_PEDIDO` no comando.
+
+```bash
+yarn workspace backend pix:simulate ID_DO_PEDIDO decline
+```
+
+Use `cancel` para cancelar, `expire` para expirar ou `approve` para aprovar.
+Depois de cada recusa, cancelamento ou expiração, clique em **Gerar novo Pix**.
+Deixe a aprovação por último.
+
+## API
+
+Deixei os endpoints no [Swagger](http://localhost:3000/docs) e a especificação
+em [OpenAPI](http://localhost:3000/docs-json).
+
+Para criar um pedido, escolha um ID retornado por
+[GET /api/products](http://localhost:3000/api/products) e substitua `ID_DA_FOTO`.
+
+```bash
+curl -X POST http://localhost:3000/api/orders \
+  -H 'Content-Type: application/json' \
+  -d '{"customerName":"Ana Silva","customerEmail":"ana@example.com","productIds":["ID_DA_FOTO"]}'
+```
+
+A API retorna HTTP 201. Neste exemplo, omiti a chave do pedido.
+
+```json
+{
+  "id": "36cd1554-97d4-4ffa-8095-bc10077c5eb4",
+  "status": "PENDING",
+  "total": "89.90",
+  "createdAt": "2026-12-30T12:00:00.000Z",
+  "accessToken": "<chave do pedido>"
+}
+```
+
+Para gerar o Pix pela API, envie um `POST` sem corpo para
+`/api/orders/ID_DO_PEDIDO/payments/pix` com o mesmo cabeçalho de autorização
+da consulta abaixo. Use o ID e o `accessToken` do pedido. O token privado do gateway fica no servidor.
+
+```bash
+curl http://localhost:3000/api/orders/ID_DO_PEDIDO/payments/latest \
+  -H 'Authorization: Bearer CHAVE_DO_PEDIDO'
+```
+
+Após a aprovação, a consulta retorna HTTP 200 e o código Pix fica vazio.
+
+```json
+{
+  "id": "da3700a2-b9e2-496a-9aa1-f5b13ce34675",
+  "amount": "89.90",
+  "status": "APPROVED",
+  "pixCode": null
+}
+```
+
+## Testes e build
+
+Na raiz do projeto, rode os comandos abaixo. A instalação do Chromium
+só é necessária na primeira execução ou após atualizar o Playwright.
 
 ```bash
 yarn workspace backend db:validate
 yarn workspace backend test
 yarn workspace backend build
+yarn workspace frontend exec tsc --noEmit -p e2e/tsconfig.json
+yarn workspace frontend test:unit --run
+yarn workspace frontend build
+yarn workspace frontend exec playwright install chromium
+yarn workspace frontend test:e2e --project=chromium --workers=1 --reporter=list
 ```
 
-Nos testes do catálogo, faço requisições HTTP à API com o Prisma simulado.
-Assim, dá para rodar os testes mesmo com o PostgreSQL desligado.
+Nos testes automatizados, simulei as respostas do Prisma, da API e do gateway
+para reproduzir cenários como foto indisponível e pagamento recusado sem
+depender de serviços externos. Para conferir a integração com o gateway de
+staging, use o fluxo de compra pelo navegador.
 
-Os comandos de desenvolvimento, teste e build já geram o Prisma Client.
-Para encerrar o PostgreSQL e manter os dados no volume local, execute
-`docker compose down`.
+Configurei o GitHub Actions para rodar os testes e os builds nos pull requests
+para a `main` e a cada atualização dessa branch.
+
+## Uso de inteligência artificial
+
+Escolhi trabalhar com minhas próprias fotografias, defini o estilo da loja
+e desenhei o fluxo de compra, da escolha da foto até o download. Organizei
+o desenvolvimento em pequenas entregas e usei cada ferramenta com uma
+função específica.
+
+- **ChatGPT — produto e planejamento.** Pedi que atuasse como Product Owner
+  (PO) para discutir comigo o escopo do desafio, as prioridades e os cenários
+  de teste de cada entrega.
+- **Codex — design e desenvolvimento.** Usei como apoio na escolha da paleta
+  de cores, no protótipo em HTML e na estruturação do Design System. Também
+  contei com ele na implementação de partes da integração com o Pix, na
+  revisão das telas e na criação de testes automatizados.
+- **Muse — testes e qualidade (QA).** Pedi que abrisse a loja no navegador
+  em diferentes resoluções e testasse a navegação pela galeria e o uso do
+  carrinho, principalmente em telas menores.
+
+A cada entrega, revisei o código e conferi os resultados dos testes. Foi
+testando o checkout que percebi que a pessoa precisava recorrer ao terminal
+para concluir a compra. Por isso, decidi incluir a opção de simular o Pix
+na própria tela de pagamento.

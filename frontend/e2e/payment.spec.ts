@@ -73,16 +73,7 @@ test('exibe QR Code, resumo e copia o código Pix', async ({ page }) => {
   ).toBe(pix.pixCode)
 })
 
-test('acompanha a aprovação do Pix pela consulta de status', async ({ page }) => {
-  await page.route('**/api/orders/*/payments/*', (route) =>
-    route.fulfill({
-      status: route.request().method() === 'POST' ? 201 : 200,
-      json:
-        route.request().method() === 'POST'
-          ? pix
-          : { ...pix, status: 'APPROVED', pixCode: null },
-    }),
-  )
+async function mockDownloads(page: Page) {
   await page.route('**/api/orders/*/downloads', (route) =>
     route.fulfill({
       json: [{ productId: photo.id, title: photo.title, fileName: photo.slug + '.jpg' }],
@@ -95,8 +86,9 @@ test('acompanha a aprovação do Pix pela consulta de status', async ({ page }) 
       body: 'arquivo-original',
     }),
   )
-  await openPayment(page)
-  await expect(page.getByRole('img', { name: 'QR Code do Pix' })).toBeVisible()
+}
+
+async function checkDownload(page: Page) {
   await expect(page.getByRole('status')).toContainText('Pagamento confirmado.', {
     timeout: 10000,
   })
@@ -108,6 +100,41 @@ test('acompanha a aprovação do Pix pela consulta de status', async ({ page }) 
   await page.getByRole('button', { name: 'Baixar fotografia' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe(photo.slug + '.jpg')
+}
+
+test('simula o pagamento do Pix pendente e baixa a foto', async ({ page }) => {
+  await mockDownloads(page)
+  await page.route('**/api/orders/*/payments/*', (route) =>
+    route.fulfill({ json: { ...pix, canSimulate: true } }),
+  )
+  await page.route('**/api/orders/*/payments/*/simulate-approval', async (route) => {
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().headers().authorization).toBe('Bearer ' + order.accessToken)
+    await route.fulfill({ json: { ...pix, status: 'APPROVED', pixCode: null } })
+  })
+  await openPayment(page)
+  const confirm = page.getByRole('button', { name: 'Simular pagamento' })
+  await expect(confirm).toBeVisible()
+  await page.reload()
+  await confirm.click()
+  await checkDownload(page)
+})
+
+test('acompanha a aprovação do Pix pela consulta de status', async ({ page }) => {
+  await page.route('**/api/orders/*/payments/*', (route) =>
+    route.fulfill({
+      status: route.request().method() === 'POST' ? 201 : 200,
+      json:
+        route.request().method() === 'POST'
+          ? pix
+          : { ...pix, status: 'APPROVED', pixCode: null },
+    }),
+  )
+  await mockDownloads(page)
+  await openPayment(page)
+  await expect(page.getByRole('img', { name: 'QR Code do Pix' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Simular pagamento' })).toHaveCount(0)
+  await checkDownload(page)
 })
 
 test('exibe a recusa e gera um novo Pix para o mesmo pedido', async ({ page }) => {

@@ -3,6 +3,7 @@ import {
   PixError,
   requestPix,
   savePaymentOrder,
+  simulateApproval,
   type Payment,
   type PaymentOrder,
 } from '@/services/payments'
@@ -12,27 +13,48 @@ export function usePix(order: Ref<PaymentOrder | undefined>) {
   const error = ref('')
   const loading = ref(false)
   const attempt = ref(0)
+  const simulating = ref(false)
+  const simulationError = ref('')
+  let runSimulation: (() => void) | undefined
 
   watch(
     [order, attempt],
     ([current], _, onCleanup) => {
       payment.value = undefined
       error.value = ''
+      simulationError.value = ''
+      simulating.value = false
       if (!current) return
 
       const pending = current
-      const controller = new AbortController()
+      let controller: AbortController | undefined
       let timer: number | undefined
       onCleanup(() => {
-        controller.abort()
+        runSimulation = undefined
+        controller?.abort()
         window.clearTimeout(timer)
       })
 
       loading.value = true
-      async function refresh() {
+      runSimulation = () => {
+        if (!simulating.value && payment.value?.canSimulate && payment.value.status === 'PENDING')
+          void refresh(true)
+      }
+
+      async function refresh(simulate = false) {
+        window.clearTimeout(timer)
+        controller?.abort()
+        controller = new AbortController()
+        const { signal } = controller
+        if (simulate) {
+          simulating.value = true
+          simulationError.value = ''
+        }
         try {
-          const result = await requestPix(pending, controller.signal)
-          if (controller.signal.aborted) return
+          const result = simulate
+            ? await simulateApproval(pending, signal)
+            : await requestPix(pending, signal)
+          if (signal.aborted) return
           if (!pending.paymentId) {
             delete pending.resume
             pending.paymentId = result.id
@@ -41,14 +63,22 @@ export function usePix(order: Ref<PaymentOrder | undefined>) {
           payment.value = result
           if (result.status === 'PENDING') timer = window.setTimeout(refresh, 5000)
         } catch (cause) {
-          if (controller.signal.aborted) return
+          if (signal.aborted) return
+          if (simulate) {
+            simulationError.value = 'Não foi possível confirmar o pagamento. Tente novamente.'
+            timer = window.setTimeout(refresh, 5000)
+            return
+          }
           payment.value = undefined
           error.value =
             cause instanceof PixError
               ? cause.message
               : 'Não foi possível consultar o Pix. Verifique sua conexão.'
         } finally {
-          if (!controller.signal.aborted) loading.value = false
+          if (!signal.aborted) {
+            loading.value = false
+            simulating.value = false
+          }
         }
       }
       void refresh()
@@ -66,5 +96,13 @@ export function usePix(order: Ref<PaymentOrder | undefined>) {
     attempt.value++
   }
 
-  return { payment, error, loading, retry }
+  return {
+    payment,
+    error,
+    loading,
+    retry,
+    simulating,
+    simulationError,
+    simulate: () => runSimulation?.(),
+  }
 }
