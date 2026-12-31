@@ -1,6 +1,8 @@
 <template>
   <footer class="footer">
-    <button type="button" @click="$emit('open-about')">© Cassio Dourado ↗</button>
+    <button type="button" aria-haspopup="dialog" @click="$emit('open-about')">
+      © Cassio Dourado ↗
+    </button>
     <span>Desenvolvido por Golden Tech</span>
   </footer>
 </template>

@@ -21,7 +21,9 @@
       <RouterLink to="/#galeria" :aria-current-value="inGallery ? 'location' : 'false'"
         >Galeria</RouterLink
       >
-      <button type="button" @click="$emit('open-about')">Sobre o fotógrafo</button>
+      <button type="button" aria-haspopup="dialog" @click="$emit('open-about')">
+        Sobre o fotógrafo
+      </button>
     </nav>
     <button type="button" class="header__cart" aria-haspopup="dialog" @click="cart.isOpen = true">
       <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -6,7 +6,7 @@
       :photos="highlights"
       @preview="enlarge"
     />
-    <section id="galeria" class="gallery" aria-labelledby="titulo-galeria">
+    <section id="galeria" tabindex="-1" class="gallery" aria-labelledby="titulo-galeria">
       <div class="gallery__header">
         <component :is="featured ? 'h2' : 'h1'" id="titulo-galeria">Galeria</component>
         <span v-if="!loading && !failed" aria-live="polite"
@@ -55,6 +55,7 @@
               </PhotoLink>
               <button
                 class="gallery__zoom"
+                aria-haspopup="dialog"
                 :aria-label="'Ampliar ' + item.title"
                 @click="enlarge(item)"
               >
@@ -84,7 +85,7 @@
     >
       <form method="dialog" class="preview__header">
         <h2 id="foto-titulo" class="heading heading--small">{{ photo?.title }}</h2>
-        <button class="button button--ghost">Fechar</button>
+        <button class="button button--ghost" autofocus>Fechar</button>
       </form>
       <img v-if="photo" :src="photo.previewUrl" :alt="photo.altText" />
       <CartButton v-if="photo" class="preview__buy" :product="photo" />
@@ -138,8 +139,9 @@ async function refresh() {
   }
 }
 
-function enlarge(item: Product) {
+async function enlarge(item: Product) {
   photo.value = item
+  await nextTick()
   preview.value?.showModal()
 }
 

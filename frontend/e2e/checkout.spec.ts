@@ -107,6 +107,19 @@ test.describe('Checkout no celular', () => {
     test(`confirma por toque em ${width} × ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await openCheckout(page)
+      for (const target of [
+        page.getByRole('link', { name: 'Golden Photography' }),
+        page.getByRole('link', { name: 'Início', exact: true }),
+        page.getByRole('link', { name: /Voltar à galeria/ }),
+        page.getByRole('contentinfo').getByRole('button'),
+      ]) {
+        const box = await target.boundingBox()
+        expect(box?.height).toBeGreaterThanOrEqual(44)
+        expect(box?.width).toBeGreaterThanOrEqual(44)
+      }
+      const email = page.getByLabel('E-mail', { exact: true })
+      await expect(email).toHaveCSS('border-top-color', 'rgb(139, 136, 126)')
+      await expect(email).toHaveCSS('font-size', '16px')
       await identify(page)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,

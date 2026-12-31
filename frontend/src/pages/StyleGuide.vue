@@ -16,7 +16,7 @@
           >{{ section }}
         </a>
       </nav>
-      <main class="guide__main">
+      <main class="guide__main" tabindex="-1">
         <h1 class="display">Guia de <em class="guide__accent">estilos</em></h1>
         <section id="section-0" class="guide__section">
           <h2 class="heading heading--large">Cores</h2>

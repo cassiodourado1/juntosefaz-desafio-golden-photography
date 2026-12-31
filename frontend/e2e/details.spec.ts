@@ -24,6 +24,33 @@ test.beforeEach(async ({ page }) => {
   await page.route(`**/api/products/${photo.slug}`, (route) => route.fulfill({ json: photo }))
 })
 
+test('navega pelo teclado entre o conteúdo, a galeria e os detalhes', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('figure')).toBeVisible()
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Pular para o conteúdo' })
+  await expect(skip).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+
+  const gallery = page.getByRole('link', { name: 'Galeria', exact: true })
+  await gallery.press('Enter')
+  await expect(page.locator('#galeria')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Todas' })).toBeFocused()
+
+  await page
+    .getByRole('listitem')
+    .getByRole('link', { name: photo.title, exact: true })
+    .press('Enter')
+  await expect(page).toHaveTitle('Detalhes da fotografia | Golden Photography')
+  await expect(page.getByRole('main')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: /Voltar à galeria/ })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#galeria')).toBeFocused()
+})
+
 test('amplia pelo ícone e abre os detalhes pela foto em destaque', async ({ page }) => {
   await page.goto('/')
   const hero = page.getByRole('figure')

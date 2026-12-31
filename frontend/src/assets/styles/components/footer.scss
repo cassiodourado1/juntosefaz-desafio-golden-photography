@@ -4,6 +4,6 @@
   @apply flex flex-wrap items-center justify-between gap-4 border-t border-divider py-7 text-[13px];
 
   button {
-    @apply cursor-pointer py-2 hover:text-gold;
+    @apply min-h-11 cursor-pointer py-2 hover:text-gold;
   }
 }

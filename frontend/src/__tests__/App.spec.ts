@@ -31,6 +31,29 @@ async function openHome() {
 }
 
 describe('Home', () => {
+  it('leva o foco ao destino e atualiza o título na navegação interna', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.stubGlobal('fetch', async () => Response.json([]))
+    await router.push('/')
+    const wrapper = mount(App, {
+      attachTo: document.body,
+      global: { plugins: [createPinia(), router] },
+    })
+    await flushPromises()
+    expect(document.title).toBe('Golden Photography')
+    await router.push('/#galeria')
+    await flushPromises()
+    expect(document.activeElement).toBe(wrapper.get('#galeria').element)
+    await router.push('/checkout')
+    await flushPromises()
+    expect(document.title).toBe('Resumo do pedido | Golden Photography')
+    expect(document.activeElement).toBe(wrapper.get('main').element)
+    await router.push('/#inicio')
+    await flushPromises()
+    expect(document.title).toBe('Golden Photography')
+    expect(document.activeElement).toBe(wrapper.get('main').element)
+  })
+
   it('abre a mesma apresentação do fotógrafo pelo cabeçalho e pelo rodapé', async () => {
     vi.stubGlobal('fetch', async () => Response.json([]))
     const wrapper = await openHome()
@@ -170,6 +193,47 @@ describe('Home', () => {
     await wrapper.get('.header__cart').trigger('click')
     expect(showModal).toHaveBeenCalledTimes(3)
     expect(dialog.text()).toContain('Seu carrinho está vazio.')
+  })
+
+  it('mantém o foco e anuncia o novo total ao remover fotos do carrinho', async () => {
+    const products = [
+      photo,
+      { ...photo, id: '2', title: 'Palma em flor' },
+      { ...photo, id: '3', title: 'Lua' },
+    ]
+    vi.stubGlobal('fetch', async (url: string) =>
+      Response.json(url.endsWith('/products') ? products : [collection]),
+    )
+    await router.push('/')
+    const wrapper = mount(App, {
+      attachTo: document.body,
+      global: { plugins: [createPinia(), router] },
+    })
+    await flushPromises()
+    const dialog = wrapper.get<HTMLDialogElement>('.cart')
+    dialog.element.showModal = () => {
+      dialog.element.open = true
+    }
+    for (const buy of wrapper.findAll('.gallery__caption button')) {
+      await buy.trigger('click')
+      await dialog.trigger('close')
+    }
+    await wrapper.get('.header__cart').trigger('click')
+    const remove = async (title: string) => {
+      const button = dialog.get<HTMLButtonElement>(`[aria-label="Remover ${title}"]`)
+      button.element.focus()
+      await button.trigger('click')
+      await flushPromises()
+    }
+    await remove('Palma em flor')
+    expect(document.activeElement).toBe(dialog.get('[aria-label="Remover Lua"]').element)
+    expect(dialog.get('[role=status]').text()).toContain('Palma em flor')
+    expect(dialog.get('[role=status]').text()).toContain('99,80')
+    await remove('Lua')
+    expect(document.activeElement).toBe(dialog.get('li button').element)
+    await remove(photo.title)
+    expect(document.activeElement).toBe(dialog.get('.button--outline').element)
+    expect(dialog.get('[role=status]').text()).toContain('Seu carrinho está vazio.')
   })
 
   it('recalcula o total e leva as fotos selecionadas para o checkout', async () => {
