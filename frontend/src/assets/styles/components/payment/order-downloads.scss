@@ -1,0 +1,17 @@
+@reference '../../main.css';
+
+.downloads {
+  @apply grid gap-4 border-b border-divider pb-6;
+
+  &__item {
+    @apply flex flex-wrap items-center justify-between gap-3 py-3;
+
+    & + & {
+      @apply border-t border-divider;
+    }
+  }
+
+  &__title {
+    @apply sr-only;
+  }
+}

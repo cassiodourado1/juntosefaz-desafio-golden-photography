@@ -18,29 +18,8 @@
           {{ state.message }}
         </p>
         <template v-if="payment && payment.status !== 'PENDING'">
-          <div v-if="payment.status === 'APPROVED'" class="payment__downloads">
-            <h2 class="heading heading--small">Suas fotografias</h2>
-            <p v-if="downloadError" class="alert alert--error" role="alert">{{ downloadError }}</p>
-            <p v-else-if="!downloads" class="copy" role="status">Liberando downloads…</p>
-            <ul v-else>
-              <li v-for="download in downloads" :key="download.productId" class="payment__download">
-                <span class="copy">{{ download.title }}</span>
-                <button
-                  type="button"
-                  class="button button--primary"
-                  @click="savePhoto(download)"
-                >
-                  Baixar fotografia
-                </button>
-              </li>
-            </ul>
-          </div>
-          <button
-            v-if="payment.status !== 'APPROVED'"
-            type="button"
-            class="button button--primary"
-            @click="retry"
-          >
+          <OrderDownloads v-if="payment.status === 'APPROVED'" :key="order.id" :order="order" />
+          <button v-else type="button" class="button button--primary" @click="retry">
             Gerar novo Pix
           </button>
         </template>
@@ -103,7 +82,7 @@ import { computed, ref, watch } from 'vue'
 import { QrcodeSvg } from 'qrcode.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import { getPaymentOrder } from '@/services/payments'
-import { downloadPhoto, listDownloads, type Download } from '@/services/downloads'
+import OrderDownloads from '@/components/payment/OrderDownloads.vue'
 import { usePix } from '@/composables/usePix'
 import { currency } from '@/utils/currency'
 
@@ -143,34 +122,6 @@ const copied = ref(false)
 const pixCode = computed(() => payment.value?.pixCode ?? '')
 const code = ref<HTMLInputElement>()
 const feedback = ref('')
-const downloads = ref<Download[]>()
-const downloadError = ref('')
-watch(
-  () => payment.value?.status,
-  async (status, _previous, onCleanup) => {
-    if (status !== 'APPROVED' || !order.value || downloads.value) return
-    const controller = new AbortController()
-    onCleanup(() => controller.abort())
-    try {
-      downloads.value = await listDownloads(order.value, controller.signal)
-    } catch (error) {
-      if (!controller.signal.aborted)
-        downloadError.value =
-          error instanceof Error ? error.message : 'Não foi possível liberar os downloads agora.'
-    }
-  },
-)
-
-async function savePhoto(download: Download) {
-  if (!order.value) return
-  downloadError.value = ''
-  try {
-    await downloadPhoto(order.value, download)
-  } catch (error) {
-    downloadError.value =
-      error instanceof Error ? error.message : 'Não foi possível baixar a fotografia agora.'
-  }
-}
 watch(pixCode, () => {
   feedback.value = ''
 })
