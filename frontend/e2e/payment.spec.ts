@@ -83,6 +83,18 @@ test('acompanha a aprovação do Pix pela consulta de status', async ({ page }) 
           : { ...pix, status: 'APPROVED', pixCode: null },
     }),
   )
+  await page.route('**/api/orders/*/downloads', (route) =>
+    route.fulfill({
+      json: [{ productId: photo.id, title: photo.title, fileName: photo.slug + '.jpg' }],
+    }),
+  )
+  await page.route('**/api/orders/*/downloads/*', (route) =>
+    route.fulfill({
+      contentType: 'image/jpeg',
+      headers: { 'Content-Disposition': 'attachment; filename="' + photo.slug + '.jpg"' },
+      body: 'arquivo-original',
+    }),
+  )
   await openPayment(page)
   await expect(page.getByRole('img', { name: 'QR Code do Pix' })).toBeVisible()
   await expect(page.getByRole('status')).toContainText('Pagamento confirmado.', {
@@ -91,6 +103,11 @@ test('acompanha a aprovação do Pix pela consulta de status', async ({ page }) 
   await expect(page.getByRole('main')).toContainText('Aprovado')
   await expect(page.getByRole('img', { name: 'QR Code do Pix' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Gerar novo Pix' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Suas fotografias' })).toBeVisible()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Baixar fotografia' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toBe(photo.slug + '.jpg')
 })
 
 test('exibe a recusa e gera um novo Pix para o mesmo pedido', async ({ page }) => {
