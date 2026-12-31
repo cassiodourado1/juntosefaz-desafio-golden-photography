@@ -6,7 +6,7 @@
     <CartDialog />
     <Footer @open-about="about?.showModal()" />
     <dialog ref="about" class="layout__about" aria-labelledby="autor">
-      <h2 id="autor" class="heading heading--large">Cassio Dourado</h2>
+      <h2 id="autor" class="heading heading--large" tabindex="-1" autofocus>Cassio Dourado</h2>
       <p class="copy">
         Sou desenvolvedor e fotógrafo baiano. Nesta coleção, fotografei a Caatinga em flor, entre o
         azul do céu e o chão de terra.

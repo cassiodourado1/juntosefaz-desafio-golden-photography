@@ -13,6 +13,8 @@ describe('Identificação do comprador', () => {
     expect(wrapper.emitted('confirm')).toBeUndefined()
     expect(wrapper.findAll('[role="alert"]')).toHaveLength(2)
     expect(document.activeElement).toBe(name.element)
+    expect(name.attributes('aria-describedby')).toBe('name-error')
+    expect(wrapper.get('#email-error').text()).toBe('Informe seu e-mail.')
     await name.setValue('Ana')
     await wrapper.get('form').trigger('submit')
     expect(document.activeElement).toBe(wrapper.get('#customer-email').element)
@@ -25,9 +27,21 @@ describe('Identificação do comprador', () => {
     await email.setValue('ana@exemplo')
     await email.trigger('blur')
     expect(email.attributes('aria-describedby')).toBe('email-error')
+    expect(wrapper.get('#email-error').text()).toContain('nome@exemplo.com')
     await email.setValue('ana@example.com')
     expect(email.attributes('aria-invalid')).toBe('false')
+    expect(email.attributes('aria-describedby')).toBeUndefined()
     expect(wrapper.find('#email-error').exists()).toBe(false)
+  })
+
+  it('impede novo envio enquanto o pedido está sendo processado', async () => {
+    const wrapper = mount(CustomerForm)
+    await wrapper.get('#customer-name').setValue('Ana Silva')
+    await wrapper.get('#customer-email').setValue('ana@example.com')
+    await wrapper.setProps({ busy: true })
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('confirm')).toBeUndefined()
+    expect(wrapper.findAll('input:disabled')).toHaveLength(2)
   })
 
   it('entrega apenas o nome e o e-mail validados', async () => {

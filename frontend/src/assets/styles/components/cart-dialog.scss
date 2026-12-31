@@ -3,6 +3,10 @@
 .cart {
   @apply m-auto max-h-[85dvh] w-[92%] max-w-lg space-y-6 overflow-y-auto bg-paper p-4 text-ink backdrop:bg-backdrop sm:p-8;
 
+  &__announcement {
+    @apply sr-only;
+  }
+
   &__total {
     @apply flex items-center justify-between gap-3;
   }

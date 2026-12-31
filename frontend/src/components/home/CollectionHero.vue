@@ -42,6 +42,7 @@
       </PhotoLink>
       <button
         class="hero__circle hero__zoom"
+        aria-haspopup="dialog"
         :aria-label="'Ampliar ' + current.title"
         @click="$emit('preview', current)"
       >

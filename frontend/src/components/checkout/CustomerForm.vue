@@ -1,6 +1,7 @@
 <template>
   <form class="customer-form" aria-labelledby="customer-title" novalidate @submit.prevent="submit">
     <h2 id="customer-title" class="heading heading--small">Seus dados</h2>
+    <p class="copy">Os dois campos são obrigatórios.</p>
     <div class="field">
       <label class="field__label" for="customer-name">Nome</label>
       <input
@@ -30,6 +31,8 @@
         placeholder="nome@exemplo.com"
         name="customerEmail"
         autocomplete="email"
+        autocapitalize="none"
+        :spellcheck="false"
         :disabled="busy"
         required
         pattern=".+@.+[.].+"
@@ -47,11 +50,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
+import { nextTick, ref, useTemplateRef } from 'vue'
 
 import type { Customer } from '@/services/orders'
 
-defineProps<{ busy?: boolean }>()
+const props = defineProps<{ busy?: boolean }>()
 const emit = defineEmits<{
   confirm: [customer: Customer]
 }>()
@@ -66,10 +69,16 @@ function validateName() {
 }
 
 function validateEmail() {
-  emailError.value = emailInput.value?.validity.valid ? '' : 'Informe um e-mail válido.'
+  const email = emailInput.value
+  if (!email?.value.trim()) {
+    emailError.value = 'Informe seu e-mail.'
+    return
+  }
+  emailError.value = email.validity.valid ? '' : 'Use um e-mail válido, como nome@exemplo.com.'
 }
 
-function submit() {
+async function submit() {
+  if (props.busy) return
   const name = nameInput.value
   const email = emailInput.value
   if (!name || !email) return
@@ -78,6 +87,7 @@ function submit() {
   validateEmail()
   if (nameError.value || emailError.value) {
     const invalid = nameError.value ? name : email
+    await nextTick()
     invalid.focus()
     return
   }
