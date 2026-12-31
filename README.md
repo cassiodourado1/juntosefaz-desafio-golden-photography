@@ -93,30 +93,17 @@ Acesse a [loja](http://localhost:5173/) ou o [guia de estilos](http://localhost:
 
 ## Como testar a compra e o download
 
-### Preparar os arquivos de teste
+### Fotografias de demonstração
 
-Deixei as prévias em WebP no repositório. Os originais em alta resolução
-ficam em `backend/storage/originals/<slug>.jpg` e estão fora do Git.
-Se você acabou de clonar o projeto, o catálogo e o Pix funcionam, mas o
-download precisa de um JPG para cada foto escolhida.
+Para facilitar o teste, deixei uma versão em JPEG de cada foto em
+`backend/storage/samples`. São cópias com a mesma resolução das prévias.
+Depois de rodar o seed, você já consegue testar a compra e o download de
+qualquer uma das 12 fotos sem configurar um serviço de armazenamento.
 
-Para testar com uma foto, salve um JPG em
-`backend/storage/originals/branco-sobre-azul.jpg` e escolha **Florada da Caatinga**.
-Para testar com o catálogo inteiro, dá para gerar cópias em JPEG a partir
-das prévias. O comando abaixo usa FFmpeg e pode ser executado em Bash ou Zsh.
-
-```bash
-mkdir -p backend/storage/originals
-for foto in frontend/public/images/catalog/*.webp; do
-  nome=${foto##*/}
-  destino="backend/storage/originals/${nome%.webp}.jpg"
-  if [ ! -e "$destino" ]; then
-    ffmpeg -loglevel error -n -i "$foto" -frames:v 1 "$destino"
-  fi
-done
-```
-
-Esse comando preserva os arquivos existentes. As cópias têm a resolução das prévias.
+Fora de produção, o seed copia apenas os arquivos que faltam em
+`backend/storage/originals`. Se quiser testar com um original em alta resolução,
+substitua o JPEG pelo arquivo de mesmo nome nessa pasta. O seed preserva
+os arquivos existentes e a pasta de originais fica fora do Git.
 
 ### Pagar pelo navegador
 
