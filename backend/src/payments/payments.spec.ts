@@ -116,3 +116,26 @@ test('retoma o último pagamento apenas com a chave do pedido', async () => {
     pixCode: null,
   })
 })
+
+test('restringe a simulação ao Pix pendente do pedido autorizado em ambiente local', async (t) => {
+  const previous = process.env
+  const origin = 'http://localhost:5173'
+  process.env = { ...previous, NODE_ENV: 'development', FRONTEND_URL: origin, PIX_SIMULATION_ENABLED: 'true' }
+  t.after(() => { process.env = previous })
+  const local = { ...headers, Origin: origin }
+  const endpoint = url + '/' + payment.id + '/simulate-approval'
+  const post = { method: 'POST', headers: local }
+  const pix = await fetch(url + '/pix', post)
+  assert.equal((await pix.json()).canSimulate, true)
+  assert.equal((await fetch(endpoint, { method: 'POST', headers: { Origin: origin } })).status, 401)
+  assert.equal((await fetch(endpoint, { ...post, headers })).status, 404)
+  assert.equal((await fetch(endpoint.replace(payment.id, randomUUID()), post)).status, 409)
+  assert.equal((await fetch(endpoint, post)).status, 409)
+
+  process.env.PIX_SIMULATION_ENABLED = 'false'
+  assert.equal((await fetch(endpoint, post)).status, 404)
+  process.env.PIX_SIMULATION_ENABLED = 'true'
+  process.env.NODE_ENV = 'production'
+  assert.equal((await fetch(endpoint, post)).status, 404)
+  assert.equal((await (await fetch(url + '/pix', post)).json()).canSimulate, undefined)
+})
