@@ -3,15 +3,15 @@
     @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-4 border border-transparent px-6 py-3 font-medium motion-safe:transition-colors;
 
     &--primary {
-      @apply bg-ink text-white enabled:hover:bg-gold-hover;
+      @apply bg-ink text-white not-disabled:hover:bg-gold-hover;
     }
 
     &--outline {
-      @apply border-ink text-ink enabled:hover:bg-ink enabled:hover:text-white;
+      @apply border-ink text-ink not-disabled:hover:bg-ink not-disabled:hover:text-white;
     }
 
     &--ghost {
-      @apply text-gold enabled:hover:underline underline-offset-4;
+      @apply text-gold not-disabled:hover:underline underline-offset-4;
     }
 
     &:disabled {

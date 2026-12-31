@@ -8,7 +8,11 @@ const router = createRouter({
     if (to.hash === '#galeria' || to.hash === '#inicio') return { el: to.hash }
     if (
       to.path !== from.path &&
-      (to.name === 'details' || to.name === 'checkout' || to.name === 'payment')
+      (to.name === 'details' ||
+        to.name === 'checkout' ||
+        to.name === 'payment' ||
+        to.name === 'not-found' ||
+        to.name === 'server-error')
     )
       return { top: 0 }
   },
@@ -36,7 +40,23 @@ const router = createRouter({
       name: 'style-guide',
       component: () => import('@/pages/StyleGuide.vue'),
     },
+    {
+      path: '/erro',
+      name: 'server-error',
+      component: () => import('@/pages/ErrorPage.vue'),
+      props: { code: 500 },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/pages/ErrorPage.vue'),
+      props: { code: 404 },
+    },
   ],
+})
+
+router.onError((_error, to) => {
+  if (to.path !== '/erro') void router.push('/erro')
 })
 
 export default router
