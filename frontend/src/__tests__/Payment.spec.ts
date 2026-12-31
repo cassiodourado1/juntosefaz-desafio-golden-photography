@@ -7,6 +7,7 @@ import { savePaymentOrder } from '@/services/payments'
 
 enableAutoUnmount(afterEach)
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   sessionStorage.clear()
@@ -51,7 +52,7 @@ it.each([
   expect(page.get('.badge').text()).toBe(label)
   expect(page.get('.badge').classes()).toEqual(variant ? ['badge', 'badge--' + variant] : ['badge'])
   expect(page.get('.alert').classes()).toEqual(variant ? ['alert', 'alert--' + variant] : ['alert'])
-  const retry = page.find('.payment button')
+  const retry = page.find('.payment > button')
   expect(retry.exists()).toBe(status !== 'APPROVED')
   let retryMethod: string | undefined
   let retryBadge: string | undefined
@@ -124,11 +125,75 @@ it('lista e baixa as fotografias depois do pagamento aprovado', async () => {
   const page = mount(Payment, { props: { orderId }, global: { plugins: [createPinia(), router] } })
   await vi.waitFor(() => expect(page.text()).toContain('Suas fotografias'))
   await vi.waitFor(() => expect(page.text()).toContain('Branco sobre azul'))
-  await page.get('.payment__download button').trigger('click')
+  await page.get('.downloads__item button').trigger('click')
   await vi.waitFor(() => expect(click).toHaveBeenCalled())
   expect(createObjectURL).toHaveBeenCalled()
   expect(request).toHaveBeenCalledWith(
     expect.stringMatching(/downloads\/foto-1$/),
     expect.objectContaining({ headers: { Authorization: 'Bearer teste' } }),
   )
+})
+
+it('permite repetir a consulta e mantém as fotos disponíveis se um download falhar', async () => {
+  const orderId = 'pedido-repetir'
+  savePaymentOrder({
+    id: orderId,
+    accessToken: 'teste',
+    status: 'PENDING',
+    total: '0.01',
+    createdAt: new Date().toISOString(),
+    photos: [],
+    paymentId: 'pix',
+  })
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ id: 'pix', status: 'APPROVED', amount: '0.01' }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(
+      Response.json([
+        { productId: 'a', title: 'Caatinga', fileName: 'a.jpg' },
+        { productId: 'b', title: 'Sertão', fileName: 'b.jpg' },
+      ]),
+    )
+    .mockResolvedValueOnce(new Response(null, { status: 404 }))
+  vi.stubGlobal('fetch', request)
+  const page = mount(Payment, { props: { orderId }, global: { plugins: [createPinia(), router] } })
+  await vi.waitFor(() => expect(page.text()).toContain('Tentar novamente'))
+  await page.get('.downloads button').trigger('click')
+  await vi.waitFor(() => expect(page.findAll('.downloads__item')).toHaveLength(2))
+  await page.get('.downloads__item button').trigger('click')
+  await vi.waitFor(() => expect(page.get('.downloads [role=alert]').text()).toContain('baixar'))
+  expect(page.findAll('.downloads__item button:enabled')).toHaveLength(2)
+})
+
+it('troca a lista ao navegar entre dois pedidos aprovados', async () => {
+  for (const id of ['um', 'dois'])
+    savePaymentOrder({
+      id,
+      accessToken: 'teste',
+      status: 'PENDING',
+      total: '0.01',
+      createdAt: new Date().toISOString(),
+      photos: [],
+      paymentId: 'pix',
+    })
+  vi.stubGlobal('fetch', async (input: string) =>
+    input.endsWith('/downloads')
+      ? Response.json([
+          {
+            productId: 'a',
+            title: input.includes('/um/') ? 'Sertão' : 'Caatinga',
+            fileName: 'a.jpg',
+          },
+        ])
+      : Response.json({ id: 'pix', status: 'APPROVED', amount: '0.01' }),
+  )
+  const page = mount(Payment, {
+    props: { orderId: 'um' },
+    global: { plugins: [createPinia(), router] },
+  })
+  await vi.waitFor(() => expect(page.text()).toContain('Sertão'))
+  await page.setProps({ orderId: 'dois' })
+  await vi.waitFor(() => expect(page.text()).toContain('Caatinga'))
+  expect(page.text()).not.toContain('Sertão')
 })

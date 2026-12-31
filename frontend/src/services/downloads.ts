@@ -18,6 +18,7 @@ export async function listDownloads(order: PaymentOrder, signal: AbortSignal): P
   const data = await response.json()
   if (
     !Array.isArray(data) ||
+    !data.length ||
     data.some(
       (item) =>
         typeof item?.productId !== 'string' ||
@@ -31,13 +32,16 @@ export async function listDownloads(order: PaymentOrder, signal: AbortSignal): P
   return data
 }
 
-export async function downloadPhoto(order: PaymentOrder, download: Download) {
+export async function downloadPhoto(order: PaymentOrder, download: Download, signal: AbortSignal) {
   const response = await fetch(
     `${api}/orders/${encodeURIComponent(order.id)}/downloads/${encodeURIComponent(download.productId)}`,
-    { headers: { Authorization: `Bearer ${order.accessToken}` } },
+    { headers: { Authorization: `Bearer ${order.accessToken}` }, signal },
   )
   if (!response.ok) throw new DownloadError('Não foi possível baixar a fotografia agora.')
-  const url = URL.createObjectURL(await response.blob())
+  const file = await response.blob()
+  signal.throwIfAborted()
+  if (!file.size || file.type !== 'image/jpeg') throw new DownloadError('Arquivo indisponível.')
+  const url = URL.createObjectURL(file)
   const link = document.createElement('a')
   link.href = url
   link.download = download.fileName
