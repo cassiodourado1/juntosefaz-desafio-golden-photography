@@ -8,6 +8,22 @@ Todas as fotografias utilizadas neste projeto foram capturadas
 por mim. Parte do meu acervo também está disponível no
 [Unsplash](https://unsplash.com/@cassiodourado).
 
+![Página inicial da Golden Photography, com a obra Florada da Caatinga em destaque](docs/imagens/galeria.jpg)
+
+| Detalhes da fotografia | Versão mobile |
+| --- | --- |
+| ![Página de detalhes da fotografia, com descrição, dimensões e preço](docs/imagens/detalhes.jpg) | ![Página inicial em tela de celular](docs/imagens/galeria-mobile.jpg) |
+
+O fluxo de compra inteiro fica no navegador, do carrinho ao download:
+
+| Carrinho | Checkout |
+| --- | --- |
+| ![Carrinho com a fotografia escolhida e o total](docs/imagens/carrinho.jpg) | ![Checkout com o resumo do pedido e o formulário de nome e e-mail](docs/imagens/checkout.jpg) |
+
+| Pagamento via Pix | Download após a aprovação |
+| --- | --- |
+| ![Tela de pagamento via Pix em ambiente de testes, com QR Code, copia e cola e o botão Simular pagamento](docs/imagens/pix.jpg) | ![Pagamento confirmado, com a opção Baixar fotografia liberada](docs/imagens/download.jpg) |
+
 ## Sobre o desafio
 
 Este projeto foi desenvolvido como parte do processo seletivo
@@ -31,6 +47,18 @@ Separei o frontend e o backend em dois workspaces do Yarn. Os dois usam TypeScri
 
 - **Frontend** — usei Vue 3 com Vite, Vue Router para a navegação e Pinia para manter o carrinho entre as páginas. Organizei os estilos em arquivos SCSS por página e componente, com Tailwind CSS 4, BEM e `@apply`.
 - **Backend** — usei NestJS e Prisma com PostgreSQL. Separei a API em módulos de catálogo, pedidos, pagamentos e downloads. O frontend envia os IDs das fotos e a API consulta os preços no banco. Guardo o valor de cada foto no pedido para que uma mudança no catálogo não altere uma compra já iniciada.
+
+## Guia de estilos
+
+Antes das telas da loja, montei um guia de estilos próprio, que fica
+na rota `/style-guide` da aplicação. Nele estão as cores, a
+tipografia, o espaçamento, os botões, os campos de formulário e os
+estados de feedback que uso no projeto inteiro. Os tokens ficam em
+`frontend/src/assets/styles/theme.css` e as primitivas globais em
+`frontend/src/assets/styles/`, então qualquer tela nova reaproveita a
+mesma base visual em vez de inventar padrão novo.
+
+![Guia de estilos da Golden Photography, com a paleta de cores do projeto](docs/imagens/style-guide.jpg)
 
 ## Como rodar localmente
 
