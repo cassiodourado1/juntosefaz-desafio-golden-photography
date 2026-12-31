@@ -14,6 +14,16 @@ por mim. Parte do meu acervo também está disponível no
 | --- | --- |
 | ![Página de detalhes da fotografia, com descrição, dimensões e preço](docs/imagens/detalhes.jpg) | ![Página inicial em tela de celular](docs/imagens/galeria-mobile.jpg) |
 
+O fluxo de compra inteiro fica no navegador, do carrinho ao download:
+
+| Carrinho | Checkout |
+| --- | --- |
+| ![Carrinho com a fotografia escolhida e o total](docs/imagens/carrinho.jpg) | ![Checkout com o resumo do pedido e o formulário de nome e e-mail](docs/imagens/checkout.jpg) |
+
+| Pagamento via Pix | Download após a aprovação |
+| --- | --- |
+| ![Tela de pagamento via Pix em ambiente de testes, com QR Code, copia e cola e o botão Simular pagamento](docs/imagens/pix.jpg) | ![Pagamento confirmado, com a opção Baixar fotografia liberada](docs/imagens/download.jpg) |
+
 ## Sobre o desafio
 
 Este projeto foi desenvolvido como parte do processo seletivo
